@@ -245,11 +245,34 @@ export interface SetupProfileResponse {
   missing_by_agent: Record<string, string[]>;
 }
 
+export interface FreelanceTrackerItem {
+  id: string;
+  platform: string;
+  title: string;
+  url: string | null;
+  status: string;
+  receipt_id: string | null;
+  details: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface FreelanceTrackerResponse {
+  stats: {
+    total: number;
+    submitted: number;
+    replied: number;
+    won: number;
+    win_rate_pct: number;
+  };
+  items: FreelanceTrackerItem[];
+}
+
 export type PageId =
   | "overview"
   | "command"
   | "tasks"
   | "approvals"
+  | "applications"
   | "agents"
   | "brains"
   | "memory"

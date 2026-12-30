@@ -42,6 +42,13 @@ export function NavIcon({ id, className = "h-4 w-4" }: { id: PageId; className?:
           <path d="M9 12l2 2 4-4" />
         </svg>
       );
+    case "applications":
+      return (
+        <svg {...common}>
+          <rect x="2" y="7" width="20" height="14" rx="2" />
+          <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+        </svg>
+      );
     case "agents":
       return (
         <svg {...common}>

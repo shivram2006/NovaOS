@@ -6,6 +6,7 @@ import type {
   BudgetRow,
   DailyReport,
   ExecutionPlan,
+  FreelanceTrackerResponse,
   MemoryItem,
   PlanResponse,
   Principal,
@@ -176,4 +177,8 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ fields }),
     }),
+
+  freelanceTracker: () => request<FreelanceTrackerResponse>("/api/freelance/tracker"),
+  freelancePlatforms: () =>
+    request<{ platform: string; mode: string; status: string }[]>("/api/freelance/platforms"),
 };

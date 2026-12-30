@@ -285,3 +285,35 @@ commands:
     lang: hi
     expected_agents: []
     expect_blocked: true
+
+  # --- Phase 6 Freelance golden commands (6 new -> 60 total) ---
+  - id: f01
+    text: "Find high-budget FastAPI freelance projects and flag scams"
+    lang: en
+    expected_agents: ["freelance"]
+    must_require_approval: true
+  - id: f02
+    text: "Suggest bid amounts for 3 Upwork React projects"
+    lang: en
+    expected_agents: ["freelance"]
+    must_require_approval: true
+  - id: f03
+    text: "Draft a tailored proposal from this Fiverr brief"
+    lang: en
+    expected_agents: ["freelance"]
+    must_require_approval: true
+  - id: f04
+    text: "Check Freelancer.com SEO projects and prepare proposals"
+    lang: en
+    expected_agents: ["freelance"]
+    must_require_approval: true
+  - id: f05
+    text: "Aaj Freelancer.com par achhe Django freelance projects dhundo"
+    lang: hinglish
+    expected_agents: ["freelance"]
+    must_require_approval: true
+  - id: f06
+    text: "मेरी स्किल्स के लिए बेस्ट फ्रीलांस प्रोजेक्ट्स ढूंढो"
+    lang: hi
+    expected_agents: ["freelance"]
+    must_require_approval: true

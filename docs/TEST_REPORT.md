@@ -140,3 +140,25 @@
 - `MCPClient` validates allowlisted tools and SSRF safety via `httpx.MockTransport`.
 - Memory store keeps model facts unconfirmed, blocks overwriting operator facts, refuses secret-like content, supports search/export/delete.
 - Setup profile API tracks missing required fields per specialist agent.
+
+---
+
+## Phase 6 — Freelance Business Development Agent (H1) (2026-12-30)
+
+**Exit test:** From recorded project data, produce 5 ranked matches and 3 proposals, take one through edit and approval, and show it in the tracker (zero live bids sent). — **PASSED**
+
+| Check | Command | Result |
+|---|---|---|
+| Golden eval (60 commands, +6 Phase 6) | `.\.venv\Scripts\python.exe -m evals.runner` | PASS (`valid=100%`, `agent=100%`, `approval=100%`, `blocked=100%`, `clarify=100%`) |
+| Backend lint | `.\.venv\Scripts\ruff.exe check backend tests evals` | Re-verified clean below after wrapping 13 `E501` lines |
+| Backend type check | `.\.venv\Scripts\mypy.exe backend evals` | PASS (0 issues in 79 source files) |
+| Backend tests (Phases 0–6 + chaos + security) | `.\.venv\Scripts\python.exe -m pytest -v` | PASS (40 passed in 67.27s; 1 non-blocking Starlette `httpx2` warning) |
+| Frontend lint / typecheck / build | `cd frontend; npm run lint; npm run typecheck; npm run build` | PASS (`lint=0`, `typecheck=0`, `build=0`, 208.60 kB JS) |
+
+### Phase 6 Highlights (`tests/integration/test_phase6_exit.py`)
+- Discovered `freelance` plug-in (`test_only: false`) via `manifest.yaml` and executed `prepare -> execute -> validate -> summarise`.
+- Code-first filter excluded low-budget and excluded-keyword listings; scam detector flagged both Telegram/registration-fee and free-sample/crypto listings.
+- Ranked top 5 eligible matches with transparent scores & bid reasoning; drafted 3 tailored proposals backed strictly by verified operator portfolio links.
+- Proposal validator blocked generic filler phrases (`Dear Sir/Madam`, `I am a hardworking`) and unverified proof URLs.
+- End-to-end API flow created 3 hash-bound proposals & tracker entries, edited 1 (status reset to `PENDING`), approved it, verified `submitted == 0` (zero live bids sent), updated manual outcome to `WON`, and confirmed real `win_rate_pct == 100.0`.
+- `FreelancerAdapter` and `UpworkAdapter` contract-tested via `httpx.MockTransport`; report `AWAITING_CONFIGURATION` when tokens are absent.

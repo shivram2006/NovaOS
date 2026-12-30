@@ -4,6 +4,7 @@ import { AuthGate } from "./components/AuthGate";
 import { NavIcon } from "./components/Icons";
 import { useEventStream } from "./hooks/useEventStream";
 import { AgentsPage } from "./pages/AgentsPage";
+import { ApplicationsPage } from "./pages/ApplicationsPage";
 import { ApprovalsPage } from "./pages/ApprovalsPage";
 import { BrainsPage } from "./pages/BrainsPage";
 import { CommandCentrePage } from "./pages/CommandCentrePage";
@@ -20,6 +21,7 @@ const NAV_ITEMS: { id: PageId; label: string }[] = [
   { id: "command", label: "Command Centre" },
   { id: "tasks", label: "Tasks" },
   { id: "approvals", label: "Approvals" },
+  { id: "applications", label: "Applications" },
   { id: "agents", label: "Agents" },
   { id: "brains", label: "Brains & API" },
   { id: "memory", label: "Memory" },
@@ -188,6 +190,7 @@ export default function App() {
           )}
           {page === "tasks" && <TasksPage timezone={timezone} liveEvents={sse.events} />}
           {page === "approvals" && <ApprovalsPage timezone={timezone} />}
+          {page === "applications" && <ApplicationsPage />}
           {page === "agents" && <AgentsPage />}
           {page === "brains" && <BrainsPage />}
           {page === "memory" && <MemoryPage />}

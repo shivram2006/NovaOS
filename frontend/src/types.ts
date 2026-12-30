@@ -229,6 +229,22 @@ export interface DailyReport {
   suggested_next_actions: string[];
 }
 
+export interface MemoryItem {
+  id: string;
+  category: string;
+  content: string;
+  source: string;
+  confidence: number;
+  data_class: string;
+  confirmed: boolean;
+  created_at: string;
+}
+
+export interface SetupProfileResponse {
+  fields: Record<string, unknown>;
+  missing_by_agent: Record<string, string[]>;
+}
+
 export type PageId =
   | "overview"
   | "command"
@@ -236,5 +252,7 @@ export type PageId =
   | "approvals"
   | "agents"
   | "brains"
+  | "memory"
+  | "setup"
   | "logs"
   | "settings";

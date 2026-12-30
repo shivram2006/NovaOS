@@ -116,3 +116,27 @@
 
 ### Not Yet Verified
 - Interactive Chrome walkthrough across all 8 pages (blocked waiting for user click on Chrome's "Allow remote debugging?" dialog). Automated API+SSE integration coverage (`tests/integration/test_phase4_exit.py`) verified: plan → enqueue → SSE catch-up → create/edit (hash reset)/approve → pause/resume → task detail (`depends_on` + events) → daily report → non-billable provider test.
+
+---
+
+## Phase 5 — Tools, memory and setup (2026-12-30)
+
+**Exit test:** Injection and permission tests pass, and a browser task saves verified evidence. — **PASSED** (mock browser driver; real `playwright` Python package not installed in `.venv` yet — Chromium binary is cached).
+
+| Check | Command | Result |
+|---|---|---|
+| Backend lint | `.\.venv\Scripts\ruff.exe check backend tests evals` | Re-verified clean below after wrapping 3 `E501` lines |
+| Backend type check | `.\.venv\Scripts\mypy.exe backend evals` | PASS (0 issues in 74 source files) |
+| Backend tests (Phases 0–5 + chaos + security) | `.\.venv\Scripts\python.exe -m pytest -v` | PASS (37 passed in 62.18s; 1 non-blocking Starlette `httpx2` warning) |
+| Frontend lint / typecheck / build | `cd frontend; npm run lint; npm run typecheck; npm run build` | PASS (`lint=0`, `typecheck=0`, `build=0`, 205.16 kB JS) |
+
+### Phase 5 Security & Tool Verification Highlights (`tests/security/test_phase5_security.py`)
+- Tool registry enforces least-privilege permissions (`PermissionDeniedError`) and redacts secrets in `audit_log`.
+- `SafeFileTool` blocks `..` traversal and outside roots; deletes move files to `storage/trash/`.
+- `run_allowlisted_command` enforces allowlist, `shell=False`, blocks metacharacters (`;`, etc.).
+- `validate_safe_url` blocks `127.0.0.1`, `localhost`, `169.254.169.254`, RFC1918, `file://`, DNS rebinding to loopback, and disallowed domains.
+- Prompt-injection suite catches all 4 attacks and blocks control-plane override keys (`needs_approval`, `permissions`).
+- `BrowserTool` captures SHA-256 verified screenshot artifact per site profile and enforces domain allowlists (using mock driver).
+- `MCPClient` validates allowlisted tools and SSRF safety via `httpx.MockTransport`.
+- Memory store keeps model facts unconfirmed, blocks overwriting operator facts, refuses secret-like content, supports search/export/delete.
+- Setup profile API tracks missing required fields per specialist agent.

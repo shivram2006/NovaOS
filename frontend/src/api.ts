@@ -6,9 +6,11 @@ import type {
   BudgetRow,
   DailyReport,
   ExecutionPlan,
+  MemoryItem,
   PlanResponse,
   Principal,
   RecipeSummary,
+  SetupProfileResponse,
   SystemStatus,
   TaskDetail,
   TaskItem,
@@ -154,4 +156,24 @@ export const api = {
     request<AuditEntry[]>(
       category ? `/api/audit?category=${encodeURIComponent(category)}` : "/api/audit",
     ),
+
+  listMemory: (q = "") =>
+    request<MemoryItem[]>(q ? `/api/memory?q=${encodeURIComponent(q)}` : "/api/memory"),
+  addMemory: (payload: { category: string; content: string; data_class: string }) =>
+    request<{ id: string }>("/api/memory", { method: "POST", body: JSON.stringify(payload) }),
+  confirmMemory: (id: string) =>
+    request<{ id: string; confirmed: boolean }>(`/api/memory/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ confirmed: true }),
+    }),
+  deleteMemory: (id: string) =>
+    request<void>(`/api/memory/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  exportMemory: () => request<MemoryItem[]>("/api/memory/export"),
+
+  getSetupProfile: () => request<SetupProfileResponse>("/api/setup/profile"),
+  saveSetupProfile: (fields: Record<string, unknown>) =>
+    request<{ saved: string[] }>("/api/setup/profile", {
+      method: "POST",
+      body: JSON.stringify({ fields }),
+    }),
 };

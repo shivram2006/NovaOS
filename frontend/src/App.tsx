@@ -8,8 +8,10 @@ import { ApprovalsPage } from "./pages/ApprovalsPage";
 import { BrainsPage } from "./pages/BrainsPage";
 import { CommandCentrePage } from "./pages/CommandCentrePage";
 import { LogsPage } from "./pages/LogsPage";
+import { MemoryPage } from "./pages/MemoryPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { SetupPage } from "./pages/SetupPage";
 import { TasksPage } from "./pages/TasksPage";
 import type { PageId, Principal, SystemStatus } from "./types";
 
@@ -20,6 +22,8 @@ const NAV_ITEMS: { id: PageId; label: string }[] = [
   { id: "approvals", label: "Approvals" },
   { id: "agents", label: "Agents" },
   { id: "brains", label: "Brains & API" },
+  { id: "memory", label: "Memory" },
+  { id: "setup", label: "First-Run Setup" },
   { id: "logs", label: "Logs" },
   { id: "settings", label: "Settings" },
 ];
@@ -186,6 +190,8 @@ export default function App() {
           {page === "approvals" && <ApprovalsPage timezone={timezone} />}
           {page === "agents" && <AgentsPage />}
           {page === "brains" && <BrainsPage />}
+          {page === "memory" && <MemoryPage />}
+          {page === "setup" && <SetupPage />}
           {page === "logs" && <LogsPage timezone={timezone} liveEvents={sse.events} />}
           {page === "settings" && (
             <SettingsPage

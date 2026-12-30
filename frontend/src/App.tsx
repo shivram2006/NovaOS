@@ -55,6 +55,12 @@ export default function App() {
       .then(async ([sys, auth]) => {
         setStatus(sys);
         setNeedsSetup(auth.needs_setup);
+        if (auth.auth_required === false || sys.auth_required === false) {
+          const me = await api.me();
+          setCsrfToken(me.csrf_token);
+          setPrincipal(me);
+          return;
+        }
         if (!auth.needs_setup) {
           try {
             const me = await api.me();
@@ -66,7 +72,7 @@ export default function App() {
         }
       })
       .catch(() => {
-        // leave unauthenticated shell visible
+        // leave shell visible
       })
       .finally(() => setBooting(false));
   }, []);

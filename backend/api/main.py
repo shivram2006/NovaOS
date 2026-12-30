@@ -7,10 +7,11 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from typing import Literal
+from urllib.parse import urlparse
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from pydantic import BaseModel
 from sqlalchemy import func, select, text
 
@@ -65,6 +66,7 @@ class StatusResponse(BaseModel):
     timezone: str
     paid_limit_usd: float
     cache_backend: str
+    auth_required: bool = True
     status: Literal[
         "core_engine",
         "brains_ready",
@@ -128,6 +130,63 @@ def create_app(settings: Settings | None = None, *, auto_migrate: bool = True) -
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Content-Type", "Authorization", "X-CSRF-Token"],
     )
+
+    _LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
+
+    def _extract_hostname(host_header: str) -> str:
+        raw = host_header.strip().lower()
+        if not raw:
+            return ""
+        if raw.startswith("["):
+            end = raw.find("]")
+            return raw[1:end] if end != -1 else raw
+        if raw.count(":") == 1:
+            return raw.split(":", 1)[0]
+        return raw
+
+    @app.middleware("http")
+    async def _local_origin_guard(
+        request: Request,
+        call_next: Callable[[Request], Awaitable[Response]],
+    ) -> Response:
+        if not cfg.auth_required:
+            client_host = (request.client.host if request.client else "").lower()
+            host_only = _extract_hostname(request.headers.get("host", ""))
+            is_testclient = client_host == "testclient"
+
+            if client_host and client_host not in _LOOPBACK_HOSTS and not is_testclient:
+                return JSONResponse(
+                    status_code=403,
+                    content={"detail": f"Non-local client '{client_host}' refused."},
+                )
+            if host_only and host_only not in _LOOPBACK_HOSTS and not (
+                is_testclient and host_only == "testserver"
+            ):
+                return JSONResponse(
+                    status_code=403,
+                    content={"detail": f"Non-local Host header '{host_only}' refused."},
+                )
+
+            origin = request.headers.get("origin", "").strip()
+            if origin:
+                parsed = urlparse(origin)
+                o_host = (parsed.hostname or "").lower()
+                if parsed.scheme not in {"http", "https"} or o_host not in _LOOPBACK_HOSTS:
+                    return JSONResponse(
+                        status_code=403,
+                        content={"detail": f"Non-local Origin '{origin}' refused."},
+                    )
+
+            referer = request.headers.get("referer", "").strip()
+            if referer and request.method not in {"GET", "HEAD", "OPTIONS"}:
+                r_host = (urlparse(referer).hostname or "").lower()
+                if r_host and r_host not in _LOOPBACK_HOSTS:
+                    return JSONResponse(
+                        status_code=403,
+                        content={"detail": f"Non-local Referer '{referer}' refused."},
+                    )
+
+        return await call_next(request)
 
     @app.middleware("http")
     async def _request_id_middleware(
@@ -231,6 +290,7 @@ def create_app(settings: Settings | None = None, *, auto_migrate: bool = True) -
             timezone=cfg.timezone,
             paid_limit_usd=cfg.daily_paid_limit_usd,
             cache_backend=cache.backend_name,
+            auth_required=cfg.auth_required,
             status="production_ready",
             timestamp_utc=_now_utc_iso(),
         )

@@ -4,7 +4,9 @@
   in the `local` profile without requiring Docker or Redis.
 #>
 param(
-    [switch]$Reload
+    [switch]$Reload,
+    [int]$Port = 5173,
+    [switch]$NoOpen
 )
 
 $ErrorActionPreference = "Stop"
@@ -25,6 +27,7 @@ if (-not (Test-Path $NodeModules)) {
 $env:NOVAOS_PROFILE = "local"
 $env:NOVAOS_HOST = "127.0.0.1"
 $env:NOVAOS_PORT = "8000"
+$env:NOVAOS_FRONTEND_URL = "http://127.0.0.1:$Port"
 
 $BackendArgs = @("-m", "uvicorn", "backend.api.main:app", "--host", "127.0.0.1", "--port", "8000")
 if ($Reload) {
@@ -34,10 +37,32 @@ if ($Reload) {
 Write-Host "Starting NOVAOS backend at http://127.0.0.1:8000 ..." -ForegroundColor Cyan
 $BackendProc = Start-Process -FilePath $VenvPython -ArgumentList $BackendArgs -WorkingDirectory $Root -PassThru -NoNewWindow
 
-Write-Host "Starting NOVAOS frontend at http://127.0.0.1:5173 ..." -ForegroundColor Cyan
-$FrontendProc = Start-Process -FilePath "npm.cmd" -ArgumentList @("run", "dev") -WorkingDirectory $FrontendDir -PassThru -NoNewWindow
+$AppUrl = "http://127.0.0.1:$Port"
+Write-Host "Starting NOVAOS frontend at $AppUrl ..." -ForegroundColor Cyan
+$FrontendProc = Start-Process -FilePath "npx.cmd" -ArgumentList @("vite", "--host", "127.0.0.1", "--port", "$Port", "--strictPort") -WorkingDirectory $FrontendDir -PassThru -NoNewWindow
 
-Write-Host "NOVAOS is running. Press Ctrl+C to stop both services." -ForegroundColor Green
+if (-not $NoOpen) {
+    for ($i = 0; $i -lt 30; $i++) {
+        try {
+            $ok = (Invoke-WebRequest -Uri "$AppUrl/" -UseBasicParsing -TimeoutSec 2).StatusCode -eq 200
+            $be = (Invoke-WebRequest -Uri "http://127.0.0.1:8000/health/ready" -UseBasicParsing -TimeoutSec 2).StatusCode -eq 200
+            if ($ok -and $be) { break }
+        } catch {
+            Start-Sleep -Milliseconds 400
+        }
+    }
+    $Edge = (Get-Command msedge.exe -ErrorAction SilentlyContinue).Source
+    $Chrome = (Get-Command chrome.exe -ErrorAction SilentlyContinue).Source
+    if ($Chrome) {
+        Start-Process -FilePath $Chrome -ArgumentList "--app=$AppUrl"
+    } elseif ($Edge) {
+        Start-Process -FilePath $Edge -ArgumentList "--app=$AppUrl"
+    } else {
+        Start-Process $AppUrl
+    }
+}
+
+Write-Host "NOVAOS is running at $AppUrl. Press Ctrl+C to stop both services." -ForegroundColor Green
 
 try {
     while (-not $BackendProc.HasExited -and -not $FrontendProc.HasExited) {

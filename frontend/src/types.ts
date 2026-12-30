@@ -14,6 +14,7 @@ export interface SystemStatus {
   paid_limit_usd: number;
   cache_backend: string;
   status: string;
+  auth_required?: boolean;
   timestamp_utc: string;
 }
 

@@ -70,7 +70,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 export const api = {
   status: () => request<SystemStatus>("/api/status"),
-  authStatus: () => request<{ needs_setup: boolean }>("/api/auth/status"),
+  authStatus: () => request<{ needs_setup: boolean; auth_required?: boolean }>("/api/auth/status"),
   me: () => request<Principal>("/api/auth/me"),
   setup: (username: string, password: string) =>
     request<Principal>("/api/auth/setup", {

@@ -42,11 +42,18 @@ class PrincipalResponse(BaseModel):
 
 class SetupStatusResponse(BaseModel):
     needs_setup: bool
+    auth_required: bool = True
 
 
 @router.get("/status", response_model=SetupStatusResponse)
-def auth_status(db: Session = Depends(get_db_session)) -> SetupStatusResponse:
-    return SetupStatusResponse(needs_setup=count_users(db) == 0)
+def auth_status(
+    db: Session = Depends(get_db_session),
+    settings: Settings = Depends(get_app_settings),
+) -> SetupStatusResponse:
+    return SetupStatusResponse(
+        needs_setup=count_users(db) == 0,
+        auth_required=settings.auth_required,
+    )
 
 
 @router.post("/setup", response_model=PrincipalResponse, status_code=status.HTTP_201_CREATED)

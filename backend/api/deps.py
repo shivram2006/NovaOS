@@ -21,6 +21,14 @@ from backend.security.auth import (
 SESSION_COOKIE_NAME = "novaos_session"
 CSRF_HEADER_NAME = "X-CSRF-Token"
 
+LOCAL_OPERATOR_PRINCIPAL = AuthenticatedPrincipal(
+    user_id="local-operator",
+    username="local-operator",
+    role="owner",
+    csrf_token="local-no-auth",  # noqa: S106 - local loopback sentinel, never used in prod
+    session_id="local-no-auth",
+)
+
 
 def get_app_settings(request: Request) -> Settings:
     return request.app.state.settings  # type: ignore[no-any-return]
@@ -44,11 +52,21 @@ def get_current_principal(
     request: Request,
     db: Session = Depends(get_db_session),
 ) -> AuthenticatedPrincipal:
+    cfg: Settings = request.app.state.settings
     token = request.cookies.get(SESSION_COOKIE_NAME)
-    try:
-        return verify_session(db, token)
-    except AuthenticationError as exc:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=str(exc)) from exc
+    if token:
+        try:
+            return verify_session(db, token)
+        except AuthenticationError as exc:
+            if cfg.auth_required:
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED, detail=str(exc)
+                ) from exc
+    if not cfg.auth_required:
+        return LOCAL_OPERATOR_PRINCIPAL
+    raise HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication required."
+    )
 
 
 def require_owner_csrf(
@@ -57,7 +75,10 @@ def require_owner_csrf(
 ) -> AuthenticatedPrincipal:
     try:
         require_role(principal, {"owner"})
-        if request.method not in {"GET", "HEAD", "OPTIONS"}:
+        if (
+            principal.session_id != "local-no-auth"
+            and request.method not in {"GET", "HEAD", "OPTIONS"}
+        ):
             verify_csrf(principal, request.headers.get(CSRF_HEADER_NAME))
     except AuthorizationError as exc:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc

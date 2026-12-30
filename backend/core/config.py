@@ -113,6 +113,15 @@ class Settings(BaseSettings):
     def redis_key_prefix(self) -> str:
         return f"novaos:{self.env}:"
 
+    @property
+    def is_loopback_local(self) -> bool:
+        return self.profile == "local" and self.host in {"127.0.0.1", "localhost", "::1"}
+
+    @property
+    def auth_required(self) -> bool:
+        """Local loopback mode opens without login; non-local/production requires login."""
+        return not self.is_loopback_local
+
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:

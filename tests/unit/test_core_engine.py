@@ -411,7 +411,9 @@ def test_cache_flush_and_api_auth_flow(tmp_path: Path) -> None:
     )
     with TestClient(app) as client:
         assert client.get("/api/auth/status").json()["needs_setup"] is True
-        assert client.get("/api/tasks").status_code == 401
+        # Phase 16: local loopback opens without login
+        assert client.get("/api/auth/status").json()["auth_required"] is False
+        assert client.get("/api/tasks").status_code == 200
 
         setup = client.post(
             "/api/auth/setup", json={"username": "admin", "password": "VeryStrongPassword99!"}

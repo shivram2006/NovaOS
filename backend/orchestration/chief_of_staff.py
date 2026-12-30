@@ -101,6 +101,8 @@ def _compose_multi_recipe_plan(
         )
         if not explicit_private:
             matched = [r for r in matched if r.id != "private_jobs"]
+    if "private_jobs" in ids and "email_triage" in ids and "alert email" in lower:
+        matched = [r for r in matched if r.id != "email_triage"]
 
     tasks: list[PlanTask] = []
     seen_agents: set[str] = set()

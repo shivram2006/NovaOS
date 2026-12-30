@@ -1,18 +1,17 @@
 # NOVAOS Progress
 
 ## Current Phase
-**Phase 9 — Resume and Career Documents Agent (H4)** (**DONE** — exit test passed 2026-12-30)
+**Phase 10 — Private and Remote Job Hunter Agent (H5)** (**DONE** — exit test passed 2026-12-30)
 
 ## Completed / Verified Working
-- **Phases 0–8:** Scaffold (`c813a79`), Core engine (`ace4488`), BrainGateway (`8486ad7`), Chief of Staff (`504db07`), Dashboard/SSE (`0c8eccc`), Tools/Memory/Setup/`PLATFORM_ACCESS.md` (`475ca9b`), Freelance H1 (`13cf36d`), Social Media H2 (`4f998d4`), Deep Research H3 (`a32ead8`).
-- **Phase 9 Resume Agent (H4):**
-  - Plug-in `backend/agents/resume/` (`manifest.yaml`, `types.py`, `engine.py`, `agent.py`).
-  - Single structured `MasterResume`, deterministic JD keyword extraction, matched skills + honest gap report (`missing_skills`).
-  - Strict fact validator (`validate_tailored_resume`) blocking unsupported skills, employers, titles, dates, bullets, projects, education, and numbers.
-  - ATS-readable DOCX (`python-docx`), PDF (`reportlab`), and cover letter exports inside `storage/artifacts/resumes/`.
-  - API (`backend/api/routes/resume.py`) + UI (`frontend/src/pages/ResumeManagerPage.tsx`).
-  - Golden commands expanded to **75** (+5 Resume commands), hitting **100%** across all J2 metrics.
-  - Verification: `mypy` (0 issues / 93 files), `pytest` (43 passed incl. 3 JDs + forged-claim block), frontend `lint`/`typecheck`/`build` (all 0 errors), `ruff` clean after wrapping 4 lines.
+- **Phases 0–9:** Scaffold (`c813a79`), Core engine (`ace4488`), BrainGateway (`8486ad7`), Chief of Staff (`504db07`), Dashboard/SSE (`0c8eccc`), Tools/Memory/Setup/`PLATFORM_ACCESS.md` (`475ca9b`), Freelance H1 (`13cf36d`), Social Media H2 (`4f998d4`), Deep Research H3 (`a32ead8`), Resume H4 (`7684cd1`).
+- **Phase 10 Private & Remote Job Hunter (H5):**
+  - Plug-in `backend/agents/private_jobs/` (`manifest.yaml`, `types.py`, `engine.py`, `agent.py`).
+  - Editable default roles, allowed-source ingestion (NO LinkedIn scraping), cross-source deduplication, salary/exp/remote filters, scam detection (fees, unrealistic pay, copied templates, personal-email recruiters), transparent match scoring.
+  - Integrated H4 `tailor_resume()` for verified application packages + form Q&A drafts + hash-bound `Approval` (`action_type="application"`).
+  - API (`backend/api/routes/private_jobs.py`): `/api/jobs/private/analyze`, `/api/jobs/private/tracker`.
+  - Golden commands expanded to **80** (+5 Private Jobs commands), hitting **100%** across all J2 metrics.
+  - Verification: `ruff` (0 errors), `mypy` (0 issues / 97 files), full `pytest` (**44 passed**).
 
 ## Known Issues / Missing Environment Items
 - Phase 4/5 interactive Chrome click-through remains pending user clicking "Allow" on Chrome's remote debugging dialog.
@@ -20,10 +19,10 @@
 - Python `playwright` not yet installed in `.venv` (Chromium cached); Redis optional locally; Docker daemon stopped (Phase 15).
 
 ## Exact Next Step
-Start a **new session** for **Phase 10: Private and Remote Job Hunter Agent (H5)**:
-> Read `AGENTS.md` and `PROGRESS.md`, then sections F4, H0, H5, and G2 of `docs/MASTER_PROMPT.md`. Execute Phase 10 only.
+Start a **new session** for **Phase 11: Government Job Intelligence Agent (H6)**:
+> Read `AGENTS.md` and `PROGRESS.md`, then sections F4, H0, H6, and G2 of `docs/MASTER_PROMPT.md`. Execute Phase 11 only.
 
-Phase 10 scope: `backend/agents/private_jobs/` (`manifest.yaml` + agent), editable roles (`Python`, `Django`, `full-stack`, `React`, `software engineer`, `AI developer`, `remote`), allowed-source ingestion (alert emails/pasted/feeds — NO LinkedIn scraping!), cross-source deduplication, salary/experience filtering, match scoring with reasons, scam detection (fees, unrealistic pay, copied details, personal-email recruiters), tailored resume handoff to H4, application package/answers & tracker, ≥5 new golden commands, and H5 exit test (20 sample listings with duplicates & 2 scams → clean ranked list + 1 full application package).
+Phase 11 scope: `backend/agents/govt_jobs/` (`manifest.yaml` + agent), official boards config (SSC, UPSC, RSSB, RPSC, ISRO, DRDO, BARC, CSIR, ICAR), page/PDF hash-diff change detection, notice extraction with PDF page numbers, **code-based eligibility calculator** (age on cut-off date, category relaxation, qualification -> `ELIGIBLE`/`NOT_ELIGIBLE`/`NEEDS_CHECK` with reasons), 7/3/1-day deadline reminders & corrigendum tracking, ≥5 new golden commands, and H6 exit test (5 notices checked + age boundary unit tests).
 
 ## Commands to Run
 - Start backend + frontend: `.\start_novaos.ps1`

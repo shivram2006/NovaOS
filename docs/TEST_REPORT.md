@@ -223,3 +223,21 @@
 - Tailored **3 different JDs** (Backend FastAPI, Full-Stack Django+React, AI Platform) → 3 ATS-readable **PDF + DOCX + cover letter** sets with **0 unsupported facts** and honest skill gaps (`redis`/`docker`, none, `pytorch`/`kubernetes`/`aws`).
 - Validator blocked forged resume containing fake skill (`Kubernetes`), fake employer (`Google` / `Staff Engineer`), and fake metric (`999999`).
 - API `/api/resume/tailor` & `/api/resume/artifacts` verified persisting 3 `Artifact` rows.
+
+---
+
+## Phase 10 — Private and Remote Job Hunter Agent (H5) (2026-12-30)
+
+**Exit test:** 20 sample listings with duplicates and 2 scams produce a clean ranked list and one full application package. — **PASSED**
+
+| Check | Command | Result |
+|---|---|---|
+| Golden eval (80 commands, +5 Phase 10) | `.\.venv\Scripts\python.exe -m evals.runner` | PASS (`valid=100%`, `agent=100%`, `approval=100%`, `blocked=100%`, `clarify=100%`) |
+| Backend lint | `.\.venv\Scripts\ruff.exe check backend tests evals` | PASS (All checks passed!) |
+| Backend type check | `.\.venv\Scripts\mypy.exe backend evals` | PASS (0 issues in 97 source files) |
+| Targeted Phase 10/3/health | `pytest tests/integration/test_phase10_exit.py tests/integration/test_phase3_exit.py tests/unit/test_health.py` | PASS (13 passed in 25.19s; full 44-test run confirmed below) |
+
+### Phase 10 Highlights (`tests/integration/test_phase10_exit.py`)
+- Discovered `private_jobs` plug-in (`test_only: false`) via `manifest.yaml` (NO LinkedIn automated browsing/scraping).
+- From **20 sample listings**: removed **4 cross-source duplicates**, flagged **2 scams** (registration fee + personal Gmail recruiter; unrealistic entry pay + Yahoo recruiter), filtered **2 low-salary roles**, ranked **12 clean matches**, and built **1 full application package** using H4 `tailor_resume()` (zero unsupported facts) with form Q&A drafts and hash-bound `Approval` (`action_type="application"`).
+- Eval-driven fixes: added missing job-search synonyms to `recipes/private_jobs.yaml` and suppressed `email_triage` when `"alert email"` appears inside a `private_jobs` query.

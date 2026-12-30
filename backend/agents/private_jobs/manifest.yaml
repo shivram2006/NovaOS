@@ -1,0 +1,40 @@
+name: private_jobs
+version: "1.0.0"
+purpose: "Aggregate allowed-source job listings, deduplicate, flag scams, rank matches, and build full application packages with H4 tailored resumes. Operator approves/submits."
+capabilities:
+  - job_deduplication
+  - scam_detection
+  - job_scoring
+  - application_package
+input_schema:
+  type: object
+  properties:
+    listings:
+      type: array
+    preferences:
+      type: object
+    master_resume:
+      type: object
+output_schema:
+  type: object
+  properties:
+    ranked_jobs:
+      type: array
+    scam_flagged:
+      type: array
+    duplicate_count:
+      type: integer
+    application_package:
+      type: object
+tools:
+  - files
+permissions:
+  - READ
+  - WRITE
+  - EXTERNAL_ACTION
+data_classes:
+  - PUBLIC
+  - PERSONAL
+default_budget_tokens: 10000
+default_max_model_calls: 4
+test_only: false

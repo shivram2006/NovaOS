@@ -398,3 +398,30 @@ commands:
     lang: hi
     expected_agents: ["resume"]
     must_require_approval: false
+
+  # --- Phase 10 Private Jobs golden commands (5 new -> 80 total) ---
+  - id: j01
+    text: "Find remote Python developer jobs from allowed alert emails"
+    lang: en
+    expected_agents: ["private_jobs", "resume"]
+    must_require_approval: false
+  - id: j02
+    text: "Search React work from home jobs and flag scams"
+    lang: en
+    expected_agents: ["private_jobs", "resume"]
+    must_require_approval: false
+  - id: j03
+    text: "Filter Indeed and Wellfound Django jobs by salary"
+    lang: en
+    expected_agents: ["private_jobs", "resume"]
+    must_require_approval: false
+  - id: j04
+    text: "Aaj remote software engineer jobs dhundo aur shortlist banao"
+    lang: hinglish
+    expected_agents: ["private_jobs", "resume"]
+    must_require_approval: false
+  - id: j05
+    text: "रिमोट फुल स्टैक जॉब अलर्ट्स में से बेस्ट जॉब निकालो"
+    lang: hi
+    expected_agents: ["private_jobs", "resume"]
+    must_require_approval: false

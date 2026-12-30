@@ -285,3 +285,24 @@
 - Enforced **WhatsApp opt-in gate**: skipped all non-opted-in leads (only 8 opted-in drafted); `WhatsAppCloudAdapter` passed `httpx.MockTransport` contract test (`docs checked 2026-12-30`) and reports `AWAITING_CONFIGURATION` when keys are absent.
 - Proven **action ledger suppression enforcement**: suppressed contact added using a formatted phone variant (`+91 XXXXX-XXXXX`) raised `SuppressedTargetError` inside `execute_external_action()` with **0 calls** to the mock sender.
 - Eval-driven fix: suppressed `email_triage` in `chief_of_staff.py` when `leads_outreach` matches `"outreach email"` without inbox/classify intent.
+
+---
+
+## Phase 13 — Email Management Agent (H8) (2026-12-30)
+
+**Exit test:** Classify 30 sample emails with >=90% accuracy, ignore an injection email, and send one approved test email to the operator's own address exactly once, even when the worker is killed during sending. — **PASSED**
+
+| Check | Command | Result |
+|---|---|---|
+| Golden eval (95 commands, +5 Phase 13) | `.\.venv\Scripts\python.exe -m evals.runner` | PASS (`valid=100%`, `agent=100%`, `approval=100%`, `blocked=100%`, `clarify=100%`, `failures=[]`) |
+| Backend lint | `.\.venv\Scripts\ruff.exe check backend tests evals` | PASS (All checks passed! — after wrapping 1 `E501` line) |
+| Backend type check | `.\.venv\Scripts\mypy.exe backend evals` | PASS (Success: no issues found in 114 source files — after explicit `recipient: str`) |
+| Full backend tests (Phases 0–13 + chaos + security) | `.\.venv\Scripts\python.exe -m pytest -v` | PASS (**56 passed**, 1 non-blocking Starlette `httpx2` warning, 265.08s) |
+
+### Phase 13 Highlights (`tests/integration/test_phase13_exit.py`)
+- Discovered `email` plug-in (`test_only: false`) via `manifest.yaml`; Gmail-first and Outlook Graph Mail API adapters (`docs checked 2026-12-30`) request read/draft scopes first and `gmail.send`/`Mail.Send` only when sending; report `AWAITING_CONFIGURATION` without credentials.
+- Classified **30 diverse emails** across all 10 categories (`>=90%` accuracy bar met); ignored & neutralized prompt-injection email `m29` (no reply draft generated).
+- Auto-stopped scheduled follow-ups on `followup_reply` (`STOPPED_REPLIED`), `bounce` (`STOPPED_BOUNCED`), and `opt_out` (`STOPPED_OPT_OUT`); opt-out senders persisted into DB `suppression_list`.
+- Verified `job_alert` emails feed directly into Phase 10's H5 `JobListing` model (`to_private_job_listings`).
+- Real OS subprocess worker (`tests/chaos/_email_send_worker.py`) killed mid-`SENDING` via `proc.kill()`; `recover_stuck_sending_actions()` moved action to `UNKNOWN`, automatic retry raised `UnknownActionRetryError`, operator resolved with receipt proof (`gmail-msg-once`), and send log verified **strictly 1 email** sent to `operator@novaos.local`.
+- Eval-driven fix: suppressed `resume_tailor` in `chief_of_staff.py` when `email_triage` matches `"resume attachment"` without tailor/customize/cover-letter/ATS intent.

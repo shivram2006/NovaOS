@@ -1,0 +1,45 @@
+name: email
+version: "1.0.0"
+purpose: "Classify incoming email safely as untrusted data (G2), summarise threads, draft replies with allowlisted attachments, auto-stop follow-ups on reply/bounce/opt-out, feed job alerts to H5, and send approved mail exactly once through the action ledger (Gmail first, then Outlook)."
+capabilities:
+  - mail_classification
+  - thread_summary
+  - reply_drafting
+  - followup_scheduling
+  - job_alert_handoff
+  - untrusted_mail_defense
+input_schema:
+  type: object
+  properties:
+    messages:
+      type: array
+    followups:
+      type: array
+    safe_attachments:
+      type: array
+output_schema:
+  type: object
+  properties:
+    classified:
+      type: array
+    threads:
+      type: array
+    drafts:
+      type: array
+    followups:
+      type: array
+    job_alerts:
+      type: array
+tools:
+  - http_api
+  - files
+permissions:
+  - READ
+  - WRITE
+  - EXTERNAL_ACTION
+data_classes:
+  - PUBLIC
+  - PERSONAL
+default_budget_tokens: 8000
+default_max_model_calls: 3
+test_only: false

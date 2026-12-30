@@ -479,3 +479,30 @@ commands:
     lang: hi
     expected_agents: ["leads"]
     must_require_approval: true
+
+  # --- Phase 13 Email Management golden commands (5 new -> 95 total) ---
+  - id: em01
+    text: "Classify unread Gmail inbox threads and draft polite replies"
+    lang: en
+    expected_agents: ["email"]
+    must_require_approval: true
+  - id: em02
+    text: "Summarize Outlook email threads and stop follow-ups on bounced mail"
+    lang: en
+    expected_agents: ["email"]
+    must_require_approval: true
+  - id: em03
+    text: "Prepare a reply draft with resume attachment for the interview email"
+    lang: en
+    expected_agents: ["email"]
+    must_require_approval: true
+  - id: em04
+    text: "Mere Gmail inbox ke unread mail classify karke reply drafts banao"
+    lang: hinglish
+    expected_agents: ["email"]
+    must_require_approval: true
+  - id: em05
+    text: "मेरे ईमेल इनबॉक्स के मेल का सारांश और ड्राफ्ट रिप्लाई बनाओ"
+    lang: hi
+    expected_agents: ["email"]
+    must_require_approval: true

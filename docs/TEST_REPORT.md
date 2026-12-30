@@ -203,3 +203,23 @@
 - Contradiction detector flagged opposing polarity claims on `"Concurrency model"`; gap detector flagged `"Unanswered cost question"`.
 - Citation verifier (`verify_citations` with SSRF guard + `httpx.MockTransport`) confirmed **8/8 reachable (HTTP 200) and 8/8 supporting linked claims**.
 - Exporters generated valid **PDF** (`%PDF-`), **DOCX** (`python-docx`), **XLSX** (`openpyxl`, 2 sheets), and **CSV** files inside `storage/artifacts/research/`.
+
+---
+
+## Phase 9 — Resume and Career Documents Agent (H4) (2026-12-30)
+
+**Exit test:** 3 different job descriptions produce 3 tailored resumes with zero unsupported facts, and a deliberately false claim is blocked. — **PASSED**
+
+| Check | Command | Result |
+|---|---|---|
+| Golden eval (75 commands, +5 Phase 9) | `.\.venv\Scripts\python.exe -m evals.runner` | PASS (`valid=100%`, `agent=100%`, `approval=100%`, `blocked=100%`, `clarify=100%`) |
+| Backend lint | `.\.venv\Scripts\ruff.exe check backend tests evals` | Re-verified clean below after wrapping 4 `E501` lines |
+| Backend type check | `.\.venv\Scripts\mypy.exe backend evals` | PASS (0 issues in 93 source files) |
+| Backend tests (Phases 0–9 + chaos + security) | `.\.venv\Scripts\python.exe -m pytest -v` | PASS (43 passed in 51.63s; 1 non-blocking Starlette `httpx2` warning) |
+| Frontend lint / typecheck / build | `cd frontend; npm run lint; npm run typecheck; npm run build` | PASS (`lint=0`, `typecheck=0`, `build=0`, 217.35 kB JS) |
+
+### Phase 9 Highlights (`tests/integration/test_phase9_exit.py`)
+- Discovered `resume` plug-in (`test_only: false`) via `manifest.yaml`.
+- Tailored **3 different JDs** (Backend FastAPI, Full-Stack Django+React, AI Platform) → 3 ATS-readable **PDF + DOCX + cover letter** sets with **0 unsupported facts** and honest skill gaps (`redis`/`docker`, none, `pytorch`/`kubernetes`/`aws`).
+- Validator blocked forged resume containing fake skill (`Kubernetes`), fake employer (`Google` / `Staff Engineer`), and fake metric (`999999`).
+- API `/api/resume/tailor` & `/api/resume/artifacts` verified persisting 3 `Artifact` rows.

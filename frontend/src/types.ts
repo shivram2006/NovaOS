@@ -296,6 +296,7 @@ export type PageId =
   | "applications"
   | "content"
   | "research"
+  | "resumes"
   | "agents"
   | "brains"
   | "memory"

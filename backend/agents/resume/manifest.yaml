@@ -1,0 +1,40 @@
+name: resume
+version: "1.0.0"
+purpose: "Generate tailored ATS-readable DOCX/PDF resumes and cover letters strictly from one structured master resume, with honest skill gaps and zero-hallucination fact validation."
+capabilities:
+  - resume_tailoring
+  - cover_letter_drafting
+  - skill_gap_analysis
+  - fact_validation
+  - ats_document_export
+input_schema:
+  type: object
+  properties:
+    master_resume:
+      type: object
+    job_description:
+      type: string
+    job_title:
+      type: string
+    company:
+      type: string
+output_schema:
+  type: object
+  properties:
+    tailored:
+      type: object
+    validation_errors:
+      type: array
+    exports:
+      type: object
+tools:
+  - files
+permissions:
+  - READ
+  - WRITE
+data_classes:
+  - PERSONAL
+  - INTERNAL
+default_budget_tokens: 10000
+default_max_model_calls: 4
+test_only: false

@@ -194,4 +194,5 @@ export const api = {
     }),
 
   researchLibrary: () => request<ResearchArtifactItem[]>("/api/research/library"),
+  resumeArtifacts: () => request<ResearchArtifactItem[]>("/api/resume/artifacts"),
 };

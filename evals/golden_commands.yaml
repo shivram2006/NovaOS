@@ -371,3 +371,30 @@ commands:
     lang: hi
     expected_agents: ["research"]
     must_require_approval: false
+
+  # --- Phase 9 Resume golden commands (5 new -> 75 total) ---
+  - id: cv01
+    text: "Generate an ATS resume tailored for this backend engineer JD"
+    lang: en
+    expected_agents: ["resume"]
+    must_require_approval: false
+  - id: cv02
+    text: "Check skill gaps between my CV and a FastAPI job description"
+    lang: en
+    expected_agents: ["resume"]
+    must_require_approval: false
+  - id: cv03
+    text: "Draft a cover letter strictly from my master resume"
+    lang: en
+    expected_agents: ["resume"]
+    must_require_approval: false
+  - id: cv04
+    text: "Mera resume aur cover letter ATS format mein banao"
+    lang: hinglish
+    expected_agents: ["resume"]
+    must_require_approval: false
+  - id: cv05
+    text: "मास्टर रिज्यूमे से PDF और DOCX रिज्यूमे तैयार करो"
+    lang: hi
+    expected_agents: ["resume"]
+    must_require_approval: false

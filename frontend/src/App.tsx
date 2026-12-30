@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { api, setCsrfToken } from "./api";
 import { AuthGate } from "./components/AuthGate";
 import { NavIcon } from "./components/Icons";
+import { VoiceSettingsModal } from "./components/VoiceSettingsModal";
 import { useEventStream } from "./hooks/useEventStream";
+import { useNovaVoice } from "./voice/useNovaVoice";
 import { AgentsPage } from "./pages/AgentsPage";
 import { ApplicationsPage } from "./pages/ApplicationsPage";
 import { ApprovalsPage } from "./pages/ApprovalsPage";
@@ -46,6 +48,40 @@ export default function App() {
   const [principal, setPrincipal] = useState<Principal | null>(null);
   const [needsSetup, setNeedsSetup] = useState(false);
   const [booting, setBooting] = useState(true);
+  const [voiceModalOpen, setVoiceModalOpen] = useState(false);
+
+  const novaVoice = useNovaVoice({
+    onCommand: (text, targetAgentId) => {
+      const label = targetAgentId && targetAgentId !== "chief" ? `[${targetAgentId}] ` : "";
+      void api
+        .createPlan(`${label}${text}`)
+        .then(async (res) => {
+          if (res.plan.blocked_reason) {
+            novaVoice.speak("chief", res.plan.blocked_reason, 5);
+            return;
+          }
+          if (res.plan.clarifying_question) {
+            novaVoice.speak("chief", res.plan.clarifying_question, 5);
+            return;
+          }
+          if (res.plan.tasks.length > 0 && res.validation.valid) {
+            const enq = await api.executePlan(res.plan);
+            novaVoice.speak(
+              targetAgentId ?? "chief",
+              `Plan ready hai. ${enq.enqueued_count} task shuru ho gaye hain.`,
+              4,
+            );
+          }
+        })
+        .catch((err) => {
+          novaVoice.speak(
+            "chief",
+            `Error aaya: ${err instanceof Error ? err.message : "unknown"}`,
+            5,
+          );
+        });
+    },
+  });
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
@@ -113,11 +149,42 @@ export default function App() {
 
   if (page === "core") {
     return (
-      <NovaCorePage
-        connected={sse.connected}
-        liveEvents={sse.events}
-        onNavigate={setPage}
-      />
+      <>
+        <NovaCorePage
+          connected={sse.connected}
+          liveEvents={sse.events}
+          onNavigate={setPage}
+          voice={{
+            micLevel: novaVoice.micLevel,
+            speakLevel: novaVoice.speakLevel,
+            listeningAgentId: novaVoice.listeningAgentId,
+            speakingAgentId: novaVoice.speakingAgentId,
+            lastHeard: novaVoice.lastHeard,
+            lastSpoken: novaVoice.lastSpoken,
+            muted: novaVoice.muted,
+            wakeEnabled: novaVoice.wakeEnabled,
+            activeLabel: novaVoice.wakeEnabled
+              ? 'Listening locally for "Hey Nova" (click to stop)'
+              : "Click to start mic / Hey Nova wake listener",
+            onToggleMute: () => novaVoice.setMuted((m) => !m),
+            onToggleWake: novaVoice.toggleWake,
+            onStopSpeaking: novaVoice.stopSpeaking,
+            onOpenVoiceSettings: () => setVoiceModalOpen(true),
+            onSpeakText: novaVoice.speak,
+            onHandleVoiceCommand: novaVoice.handleVoiceCommand,
+          }}
+        />
+        <VoiceSettingsModal
+          open={voiceModalOpen}
+          onClose={() => setVoiceModalOpen(false)}
+          voices={novaVoice.voices}
+          settings={novaVoice.settings}
+          muted={novaVoice.muted}
+          onToggleMute={() => novaVoice.setMuted((m) => !m)}
+          onUpdate={novaVoice.updateAgentVoice}
+          onTest={(id, text) => novaVoice.speak(id, text, 10)}
+        />
+      </>
     );
   }
 

@@ -33,6 +33,7 @@ from backend.api.routes.research import router as research_router
 from backend.api.routes.resume import router as resume_router
 from backend.api.routes.social import router as social_router
 from backend.api.routes.tasks import router as tasks_router
+from backend.api.routes.voice import router as voice_router
 from backend.brains.registry import sync_registry_to_db
 from backend.cache.manager import build_cache
 from backend.core.config import Settings, get_settings
@@ -311,6 +312,7 @@ def create_app(settings: Settings | None = None, *, auto_migrate: bool = True) -
     app.include_router(leads_router)
     app.include_router(email_router)
     app.include_router(media_router)
+    app.include_router(voice_router)
     app.include_router(core_router)
 
     return app

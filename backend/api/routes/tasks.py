@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from backend.api.deps import get_current_principal, get_db_session, require_owner_csrf
 from backend.core.errors import EvidenceRequiredError, InvalidTransitionError
-from backend.database.models import Checkpoint, Task, TaskEvent, TaskStep
+from backend.database.models import Checkpoint, Task, TaskDependency, TaskEvent, TaskStep
 from backend.orchestration.state_machine import TaskStatus
 from backend.orchestration.task_engine import create_task, edit_task, transition_task
 from backend.security.auth import AuthenticatedPrincipal
@@ -127,6 +127,11 @@ def get_task_detail(
     ).all()
     return {
         "task": _to_out(task).model_dump(),
+        "depends_on": list(
+            db.scalars(
+                select(TaskDependency.depends_on_id).where(TaskDependency.task_id == task_id)
+            ).all()
+        ),
         "steps": [
             {"step_key": s.step_key, "status": s.status, "attempt_count": s.attempt_count}
             for s in steps

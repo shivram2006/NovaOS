@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+import httpx
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
@@ -117,6 +118,37 @@ def toggle_provider(
         details={"enabled": body.enabled},
     )
     return {"id": row.id, "enabled": row.enabled}
+
+
+@router.post("/{provider_id}/test", response_model=dict[str, Any])
+def test_provider(
+    provider_id: str,
+    _principal: AuthenticatedPrincipal = Depends(require_owner_csrf),
+    db: Session = Depends(get_db_session),
+) -> dict[str, Any]:
+    """Run a non-billable connectivity check for a provider."""
+    row = db.get(Provider, provider_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail=f"Provider '{provider_id}' not found.")
+    if row.status != "READY":
+        return {"id": provider_id, "ok": False, "detail": f"Status is {row.status}."}
+    if row.kind == "ollama_local":
+        base_url = str((row.metadata_json or {}).get("default_base_url") or "http://127.0.0.1:11434")
+        try:
+            resp = httpx.get(f"{base_url.rstrip('/')}/api/tags", timeout=3.0)
+            ok = resp.status_code == 200
+            return {
+                "id": provider_id,
+                "ok": ok,
+                "detail": "Local Ollama reachable" if ok else f"HTTP {resp.status_code}",
+            }
+        except Exception as exc:
+            return {"id": provider_id, "ok": False, "detail": f"Unreachable: {exc}"}
+    return {
+        "id": provider_id,
+        "ok": True,
+        "detail": "Credentials present (skipped live billable call to protect quota).",
+    }
 
 
 @router.get("/budgets", response_model=list[dict[str, Any]])

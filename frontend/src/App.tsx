@@ -1,121 +1,203 @@
 import { useEffect, useState } from "react";
+import { api, setCsrfToken } from "./api";
+import { AuthGate } from "./components/AuthGate";
+import { NavIcon } from "./components/Icons";
+import { useEventStream } from "./hooks/useEventStream";
+import { AgentsPage } from "./pages/AgentsPage";
+import { ApprovalsPage } from "./pages/ApprovalsPage";
+import { BrainsPage } from "./pages/BrainsPage";
+import { CommandCentrePage } from "./pages/CommandCentrePage";
+import { LogsPage } from "./pages/LogsPage";
+import { OverviewPage } from "./pages/OverviewPage";
+import { SettingsPage } from "./pages/SettingsPage";
+import { TasksPage } from "./pages/TasksPage";
+import type { PageId, Principal, SystemStatus } from "./types";
 
-interface SystemStatus {
-  app: string;
-  version: string;
-  profile: "local" | "production";
-  phase: number;
-  timezone: string;
-  paid_limit_usd: number;
-  status: string;
-  timestamp_utc: string;
-}
-
-type FetchState =
-  | { kind: "loading" }
-  | { kind: "ok"; data: SystemStatus }
-  | { kind: "error"; message: string };
+const NAV_ITEMS: { id: PageId; label: string }[] = [
+  { id: "overview", label: "Overview" },
+  { id: "command", label: "Command Centre" },
+  { id: "tasks", label: "Tasks" },
+  { id: "approvals", label: "Approvals" },
+  { id: "agents", label: "Agents" },
+  { id: "brains", label: "Brains & API" },
+  { id: "logs", label: "Logs" },
+  { id: "settings", label: "Settings" },
+];
 
 export default function App() {
-  const [state, setState] = useState<FetchState>({ kind: "loading" });
+  const [dark, setDark] = useState(() => localStorage.getItem("novaos_theme") !== "light");
+  const [page, setPage] = useState<PageId>("overview");
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [status, setStatus] = useState<SystemStatus | null>(null);
+  const [principal, setPrincipal] = useState<Principal | null>(null);
+  const [needsSetup, setNeedsSetup] = useState(false);
+  const [booting, setBooting] = useState(true);
 
   useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/status", { signal: controller.signal })
-      .then(async (res) => {
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
+    document.documentElement.classList.toggle("dark", dark);
+    localStorage.setItem("novaos_theme", dark ? "dark" : "light");
+  }, [dark]);
+
+  useEffect(() => {
+    Promise.all([api.status(), api.authStatus()])
+      .then(async ([sys, auth]) => {
+        setStatus(sys);
+        setNeedsSetup(auth.needs_setup);
+        if (!auth.needs_setup) {
+          try {
+            const me = await api.me();
+            setCsrfToken(me.csrf_token);
+            setPrincipal(me);
+          } catch {
+            setPrincipal(null);
+          }
         }
-        return (await res.json()) as SystemStatus;
       })
-      .then((data) => setState({ kind: "ok", data }))
-      .catch((err: unknown) => {
-        if (err instanceof DOMException && err.name === "AbortError") {
-          return;
-        }
-        const message = err instanceof Error ? err.message : "Unknown error";
-        setState({ kind: "error", message });
-      });
-    return () => controller.abort();
+      .catch(() => {
+        // leave unauthenticated shell visible
+      })
+      .finally(() => setBooting(false));
   }, []);
 
+  const sse = useEventStream(principal !== null);
+  const timezone = status?.timezone ?? "Asia/Kolkata";
+
+  const handleLogout = async () => {
+    try {
+      await api.logout();
+    } finally {
+      setCsrfToken("");
+      setPrincipal(null);
+    }
+  };
+
+  if (booting) {
+    return (
+      <main className="min-h-screen flex items-center justify-center text-sm text-slate-500">
+        Loading NOVAOS…
+      </main>
+    );
+  }
+
+  if (!principal) {
+    return (
+      <AuthGate
+        needsSetup={needsSetup}
+        onAuthenticated={(p) => {
+          setNeedsSetup(false);
+          setPrincipal(p);
+        }}
+      />
+    );
+  }
+
   return (
-    <main className="min-h-screen flex items-center justify-center p-6">
-      <div className="w-full max-w-xl rounded-xl border border-slate-800 bg-slate-900 p-8 shadow-sm">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+    <div className="min-h-screen flex bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+      <aside
+        className={`${
+          mobileNavOpen ? "fixed inset-y-0 left-0 z-40 block" : "hidden"
+        } md:static md:block w-60 shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex flex-col`}
+      >
+        <div className="flex items-center justify-between px-2 pb-4 border-b border-slate-200 dark:border-slate-800">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-white">
+            <h1 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-white">
               NOVAOS
             </h1>
-            <p className="text-sm text-slate-400">
-              Phase 0 scaffold — local-first runtime shell
+            <p className="text-[11px] font-mono text-slate-500">
+              Phase {status?.phase ?? 4} · {status?.profile ?? "local"}
             </p>
           </div>
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-medium ${
-              state.kind === "ok"
-                ? "bg-emerald-950 text-emerald-300 border border-emerald-800"
-                : state.kind === "error"
-                  ? "bg-rose-950 text-rose-300 border border-rose-800"
-                  : "bg-slate-800 text-slate-300 border border-slate-700"
-            }`}
+          <button
+            type="button"
+            className="md:hidden text-xs text-slate-500"
+            onClick={() => setMobileNavOpen(false)}
           >
-            {state.kind === "ok"
-              ? "Backend Connected"
-              : state.kind === "error"
-                ? "Backend Unreachable"
-                : "Connecting…"}
-          </span>
+            Close
+          </button>
         </div>
 
-        <section className="mt-6 space-y-3 text-sm">
-          {state.kind === "loading" && (
-            <p className="text-slate-400">
-              Checking backend status at <code className="text-slate-200">/api/status</code>…
-            </p>
+        <nav aria-label="Primary" className="mt-4 space-y-1 flex-1">
+          {NAV_ITEMS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                setPage(item.id);
+                setMobileNavOpen(false);
+              }}
+              className={`w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                page === item.id
+                  ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300"
+                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              }`}
+            >
+              <NavIcon id={item.id} />
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        <div className="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 px-2 flex items-center justify-between text-xs">
+          <span
+            className={`inline-flex items-center gap-1.5 ${
+              sse.connected
+                ? "text-emerald-600 dark:text-emerald-400"
+                : "text-amber-600 dark:text-amber-400"
+            }`}
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${
+                sse.connected ? "bg-emerald-500" : "bg-amber-500"
+              }`}
+            />
+            {sse.connected ? "SSE Live" : "Reconnecting"}
+          </span>
+          <button
+            type="button"
+            onClick={() => setDark((d) => !d)}
+            className="text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+          >
+            {dark ? "Light" : "Dark"}
+          </button>
+        </div>
+      </aside>
+
+      <div className="flex-1 min-w-0 flex flex-col">
+        <header className="md:hidden flex items-center justify-between border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(true)}
+            className="text-sm font-medium text-indigo-600 dark:text-indigo-400"
+          >
+            Menu
+          </button>
+          <span className="text-sm font-semibold">NOVAOS</span>
+          <span className="text-xs text-slate-500">{sse.connected ? "Live" : "Offline"}</span>
+        </header>
+
+        <main className="flex-1 p-6 md:p-8 max-w-6xl w-full mx-auto">
+          {page === "overview" && (
+            <OverviewPage timezone={timezone} liveEvents={sse.events} onNavigate={setPage} />
           )}
-
-          {state.kind === "error" && (
-            <div className="rounded-lg border border-rose-900 bg-rose-950/50 p-4 text-rose-200">
-              <p className="font-medium">Unable to reach backend API</p>
-              <p className="mt-1 text-rose-300">{state.message}</p>
-            </div>
+          {page === "command" && (
+            <CommandCentrePage liveEvents={sse.events} onNavigate={setPage} />
           )}
-
-          {state.kind === "ok" && (
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
-              <dt className="text-slate-400">Version</dt>
-              <dd className="font-mono text-slate-100">{state.data.version}</dd>
-
-              <dt className="text-slate-400">Profile</dt>
-              <dd className="font-mono text-slate-100">{state.data.profile}</dd>
-
-              <dt className="text-slate-400">Build Phase</dt>
-              <dd className="font-mono text-slate-100">{state.data.phase}</dd>
-
-              <dt className="text-slate-400">Timezone</dt>
-              <dd className="font-mono text-slate-100">{state.data.timezone}</dd>
-
-              <dt className="text-slate-400">Paid Spend Limit</dt>
-              <dd className="font-mono text-slate-100">
-                ${state.data.paid_limit_usd.toFixed(2)} / day
-              </dd>
-
-              <dt className="text-slate-400">State</dt>
-              <dd className="font-mono text-slate-100">{state.data.status}</dd>
-
-              <dt className="text-slate-400">Server Time (UTC)</dt>
-              <dd className="font-mono text-xs text-slate-300">
-                {state.data.timestamp_utc}
-              </dd>
-            </dl>
+          {page === "tasks" && <TasksPage timezone={timezone} liveEvents={sse.events} />}
+          {page === "approvals" && <ApprovalsPage timezone={timezone} />}
+          {page === "agents" && <AgentsPage />}
+          {page === "brains" && <BrainsPage />}
+          {page === "logs" && <LogsPage timezone={timezone} liveEvents={sse.events} />}
+          {page === "settings" && (
+            <SettingsPage
+              dark={dark}
+              onToggleTheme={() => setDark((d) => !d)}
+              status={status}
+              principal={principal}
+              onLogout={() => void handleLogout()}
+            />
           )}
-        </section>
-
-        <footer className="mt-6 border-t border-slate-800 pt-4 text-xs text-slate-500">
-          No agents, database, or external APIs are active in Phase 0. Core engine arrives in Phase 1.
-        </footer>
+        </main>
       </div>
-    </main>
+    </div>
   );
 }

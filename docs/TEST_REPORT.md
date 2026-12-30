@@ -96,3 +96,23 @@
 - Suppressed generic `private_jobs` when `govt_jobs` matches without explicit private-job terms (e.g. `"सरकारी नौकरी"`).
 - Added `"freelancing"` synonym to `recipes/freelance_hunt.yaml`.
 - Propagated `needs_approval` across collapsed tasks when composing multi-recipe plans.
+
+---
+
+## Phase 4 — Dashboard core (2026-12-30)
+
+**Status:** Backend, frontend build, SSE/API integration tests, and live HTTP smoke checks **PASSED**. Interactive Chrome browser click-through **pending** (timed out waiting for user to click "Allow" on Chrome's remote debugging prompt).
+
+| Check | Command | Result |
+|---|---|---|
+| Backend lint | `.\.venv\Scripts\ruff.exe check backend tests evals` | PASS (All checks passed!) |
+| Backend type check | `.\.venv\Scripts\mypy.exe backend evals` | PASS (0 issues in 65 source files) |
+| Backend tests (Phases 0–4 + chaos) | `.\.venv\Scripts\python.exe -m pytest -v` | PASS (29 passed in 56.33s; 1 non-blocking Starlette `httpx2` warning) |
+| Frontend lint | `cd frontend; npm run lint` | PASS (0 errors) |
+| Frontend type check | `cd frontend; npm run typecheck` | PASS (0 errors) |
+| Frontend build | `cd frontend; npm run build` | PASS (built in 4.27s; 195.83 kB JS, 20.60 kB CSS) |
+| Frontend vuln scan | `cd frontend; npm audit --audit-level=high` | PASS (0 vulnerabilities) |
+| Live server smoke check | `.\start_novaos.ps1` → HTTP checks | PASS — `/health/ready` (`database=ok`, `cache=ok`), `/api/status` (`phase=4`, `dashboard_ready`), `/api/auth/status` (`needs_setup=true`), Vite proxy `127.0.0.1:5173/api/status` all HTTP 200; Alembic auto-migrated `storage/novaos.db` |
+
+### Not Yet Verified
+- Interactive Chrome walkthrough across all 8 pages (blocked waiting for user click on Chrome's "Allow remote debugging?" dialog). Automated API+SSE integration coverage (`tests/integration/test_phase4_exit.py`) verified: plan → enqueue → SSE catch-up → create/edit (hash reset)/approve → pause/resume → task detail (`depends_on` + events) → daily report → non-billable provider test.

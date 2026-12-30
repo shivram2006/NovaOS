@@ -20,3 +20,4 @@ Items that are unavailable, untested, or deferred. Nothing listed here is descri
 - Piper TTS binary is present, but no voice model has been downloaded or verified yet (deferred to Phase 14).
 - `start_novaos.bat` and `start_novaos.sh` are untested on CMD/POSIX shells (only `start_novaos.ps1` was smoke-tested on Windows PowerShell).
 - Minor warnings: `eslint-visitor-keys@5.0.1` prints `EBADENGINE` on Node `v20.18.1` (shell PATH; `C:\Program Files\nodejs\node.exe` is `v26.13.1`), and `starlette.testclient` logs a deprecation warning favoring `httpx2`.
+- **Phase 4 interactive browser walkthrough pending:** Automated API/SSE integration tests and frontend lint/typecheck/build passed, and `start_novaos.ps1` is verified live via HTTP checks, but automated Chrome click-through timed out waiting for approval on Chrome's "Allow remote debugging?" dialog.

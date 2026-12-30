@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from backend.actions.approvals import (
     approve,
     approve_batch_selected,
+    create_approval,
     edit_approval_payload,
     reject,
 )
@@ -34,6 +35,16 @@ class EditPayloadBody(BaseModel):
 class BatchApproveBody(BaseModel):
     approval_ids: list[str] = Field(min_length=1)
     note: str = ""
+
+
+class CreateApprovalBody(BaseModel):
+    task_id: str = Field(min_length=1)
+    action_type: str = Field(min_length=1, max_length=64)
+    recipient: str = ""
+    account: str = ""
+    estimated_cost_usd: float = Field(default=0.0, ge=0.0)
+    reason: str = ""
+    payload: dict[str, Any] = Field(default_factory=dict)
 
 
 def _out(a: Approval) -> dict[str, Any]:
@@ -67,6 +78,26 @@ def list_approvals(
     if status_filter:
         stmt = stmt.where(Approval.status == status_filter)
     return [_out(a) for a in db.scalars(stmt).all()]
+
+
+@router.post("", response_model=dict[str, Any], status_code=201)
+def create_one(
+    body: CreateApprovalBody,
+    principal: AuthenticatedPrincipal = Depends(require_owner_csrf),
+    db: Session = Depends(get_db_session),
+) -> dict[str, Any]:
+    row = create_approval(
+        db,
+        task_id=body.task_id,
+        action_type=body.action_type,
+        payload=body.payload,
+        recipient=body.recipient,
+        account=body.account,
+        estimated_cost_usd=body.estimated_cost_usd,
+        reason=body.reason,
+        actor=principal.username,
+    )
+    return _out(row)
 
 
 @router.post("/{approval_id}/approve", response_model=dict[str, Any])

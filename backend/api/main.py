@@ -1,20 +1,43 @@
-"""NOVAOS FastAPI application entrypoint (Phase 0 scaffold)."""
+"""NOVAOS FastAPI application entrypoint (Phase 1 core engine)."""
 
 from __future__ import annotations
 
+import uuid
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from typing import Literal
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+from sqlalchemy import text
 
+from backend.actions.ledger import recover_stuck_sending_actions
+from backend.api.routes.approvals import router as approvals_router
+from backend.api.routes.auth import router as auth_router
+from backend.api.routes.core import router as core_router
+from backend.api.routes.tasks import router as tasks_router
+from backend.cache.manager import build_cache
 from backend.core.config import Settings, get_settings
+from backend.core.logging import configure_logging, request_id_var
+from backend.database.migrate import run_migrations
+from backend.database.session import Database
+from backend.orchestration.scheduler import seed_default_schedules
+from backend.orchestration.task_engine import recover_expired_leases
 
 
 class HealthResponse(BaseModel):
     status: Literal["ok"]
     service: str
+    timestamp_utc: str
+
+
+class ReadyResponse(BaseModel):
+    status: Literal["ok", "degraded"]
+    database: Literal["ok", "error"]
+    cache_backend: str
+    cache: Literal["ok", "degraded"]
     timestamp_utc: str
 
 
@@ -25,7 +48,8 @@ class StatusResponse(BaseModel):
     phase: int
     timezone: str
     paid_limit_usd: float
-    status: Literal["scaffold"]
+    cache_backend: str
+    status: Literal["core_engine"]
     timestamp_utc: str
 
 
@@ -33,31 +57,58 @@ def _now_utc_iso() -> str:
     return datetime.now(UTC).isoformat()
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, *, auto_migrate: bool = True) -> FastAPI:
     """Create and configure the FastAPI application."""
     cfg = settings or get_settings()
+    cfg.validate_startup()
+    configure_logging(cfg.log_level)
 
-    if cfg.profile == "local" and cfg.host not in {"127.0.0.1", "localhost", "::1"}:
-        msg = (
-            f"Refusing to start in local profile on non-loopback host '{cfg.host}'. "
-            "Use 127.0.0.1 or switch to production profile."
-        )
-        raise RuntimeError(msg)
+    cache = build_cache(cfg)
+    db = Database(cfg.database_url)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        if auto_migrate:
+            run_migrations(cfg.database_url)
+        with db.session() as session:
+            recover_expired_leases(session)
+            recover_stuck_sending_actions(session)
+            seed_default_schedules(session, tz_name=cfg.timezone)
+        yield
+        db.dispose()
 
     app = FastAPI(
         title=f"{cfg.app_name} API",
         version=cfg.version,
         docs_url="/docs" if cfg.profile == "local" else None,
         redoc_url=None,
+        lifespan=lifespan,
     )
+    app.state.settings = cfg
+    app.state.cache = cache
+    app.state.db = db
 
     app.add_middleware(
         CORSMiddleware,
         allow_origins=cfg.allowed_origins(),
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-        allow_headers=["Content-Type", "Authorization"],
+        allow_headers=["Content-Type", "Authorization", "X-CSRF-Token"],
     )
+
+    @app.middleware("http")
+    async def _request_id_middleware(
+        request: Request,
+        call_next: Callable[[Request], Awaitable[Response]],
+    ) -> Response:
+        req_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex
+        token = request_id_var.set(req_id)
+        try:
+            response = await call_next(request)
+            response.headers["X-Request-ID"] = req_id
+            return response
+        finally:
+            request_id_var.reset(token)
 
     @app.get("/health/live", response_model=HealthResponse, tags=["health"])
     async def health_live() -> HealthResponse:
@@ -67,12 +118,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             timestamp_utc=_now_utc_iso(),
         )
 
-    @app.get("/health/ready", response_model=HealthResponse, tags=["health"])
-    async def health_ready() -> HealthResponse:
-        # Phase 0 has no database/Redis dependencies yet; checks expand in Phase 1.
-        return HealthResponse(
-            status="ok",
-            service=cfg.app_name.lower(),
+    @app.get("/health/ready", response_model=ReadyResponse, tags=["health"])
+    async def health_ready() -> ReadyResponse:
+        db_ok = True
+        try:
+            with db.session() as session:
+                session.execute(text("SELECT 1"))
+        except Exception:
+            db_ok = False
+        cache_ok = cache.ping()
+        if not db_ok:
+            raise HTTPException(status_code=503, detail="Database unavailable")
+        overall: Literal["ok", "degraded"] = "ok" if cache_ok else "degraded"
+        return ReadyResponse(
+            status=overall,
+            database="ok",
+            cache_backend=cache.backend_name,
+            cache="ok" if cache_ok else "degraded",
             timestamp_utc=_now_utc_iso(),
         )
 
@@ -85,9 +147,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             phase=cfg.phase,
             timezone=cfg.timezone,
             paid_limit_usd=cfg.daily_paid_limit_usd,
-            status="scaffold",
+            cache_backend=cache.backend_name,
+            status="core_engine",
             timestamp_utc=_now_utc_iso(),
         )
+
+    app.include_router(auth_router)
+    app.include_router(tasks_router)
+    app.include_router(approvals_router)
+    app.include_router(core_router)
 
     return app
 

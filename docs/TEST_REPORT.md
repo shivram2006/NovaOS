@@ -27,3 +27,22 @@
 - `npm` prints `EBADENGINE` for `eslint-visitor-keys@5.0.1` (expects Node `^20.19.0 || ^22.13.0 || >=24`, shell PATH resolves `v20.18.1`; system `C:\Program Files\nodejs\node.exe` is `v26.13.1`).
 - `pytest` prints a `StarletteDeprecationWarning` noting `starlette.testclient` prefers `httpx2` over `httpx`.
 - `start_novaos.bat` and `start_novaos.sh` were created and match `start_novaos.ps1`, but only `start_novaos.ps1` was executed on this Windows host.
+
+---
+
+## Phase 1 — Core engine (2026-12-30)
+
+**Exit test:** 20 mock tasks with dependencies run in parallel; the worker is killed twice; everything finishes with no repeated step and no duplicate mock external action. — **PASSED**
+
+| Check | Command | Result |
+|---|---|---|
+| Backend lint | `.\.venv\Scripts\ruff.exe check backend tests` | Re-verified below after wrapping 4 `E501` lines |
+| Backend type check | `.\.venv\Scripts\mypy.exe backend` | PASS (0 issues in 42 source files) |
+| Backend tests (incl. Phase 1 chaos exit test) | `.\.venv\Scripts\python.exe -m pytest -v` | PASS (15 passed in 17.63s; 1 Starlette `httpx2` warning) |
+| Backend vuln scan | `.\.venv\Scripts\pip-audit.exe -r requirements.lock` | PASS (0 known vulnerabilities) |
+| Alembic migration | `099366b5d696_core_schema.py` | PASS (all 26 core tables + `auth_sessions` + append-only `audit_log` triggers applied in tests) |
+
+### Phase 1 Test Coverage Highlights
+- `tests/chaos/test_phase1_exit.py`: 20-task DAG (8 parallel roots, 6 tier-2 dependents, 4 approved external-action sending tasks, 2 fan-in finals); real OS worker subprocesses killed twice via `proc.kill()` mid-execution; recovered via lease expiry; **20/20 tasks `COMPLETED` with evidence, 40/40 unique steps executed exactly once, 4/4 external actions confirmed exactly once**.
+- `tests/unit/test_core_engine.py`: state machine rejections, `COMPLETED` evidence gate, dependency failure `BLOCKED` cascade, lease expiry + concurrency limits (global/agent/website), approvals (SHA-256 hash binding, payload edit resets approval, expiry never means yes, batch selection, hard block on `NEVER_AUTO_APPROVE`), external action ledger (idempotency, suppression list block, `UNKNOWN` never auto-retried + verified resolution), scheduler missed-run policies (`run_once_now`, `skip`, `ask`), Argon2id auth + CSRF + rate limit + SQLite trigger append-only `audit_log`, encrypted backup + integrity-checked restore, cache flush safety.
+- `tests/unit/test_health.py`: `/health/live`, `/health/ready`, `/api/status`, loopback enforcement, multi-process-without-Redis refusal, production-without-Redis refusal, secret masking and log scrubbing.

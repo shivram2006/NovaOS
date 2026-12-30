@@ -19,3 +19,15 @@ Using Tailwind CSS v3.4 with explicit `tailwind.config.js` / `postcss.config.js`
 
 ## D006 — Start scripts support Windows PowerShell, CMD, and Bash
 `start_novaos.ps1` launches backend and frontend cleanly in one command on Windows, `start_novaos.bat` wraps it for double-click/CMD users, and `start_novaos.sh` supports Unix-like shells (WSL/Git Bash/Linux).
+
+## D007 — Sync SQLAlchemy 2.0 + Alembic + custom `UTCDateTime` for Phase 1
+Using synchronous SQLAlchemy 2.0 with SQLite WAL (`PRAGMA foreign_keys=ON`, `busy_timeout=10000`) and a custom `UTCDateTime` decorator avoids Windows `aiosqlite`/greenlet issues while keeping column types compatible with PostgreSQL in Phase 15.
+
+## D008 — Database triggers enforce append-only `audit_log`
+SQLite `BEFORE UPDATE` and `BEFORE DELETE` triggers created in Alembic migration `099366b5d696` guarantee `audit_log` rows cannot be mutated or deleted even by direct SQL.
+
+## D009 — Custom DB-backed scheduler and `tzdata` for Windows IANA zones
+Implemented `one_time`, `interval`, `daily`, and `deadline` scheduling directly on the `schedules` table with `run_once_now` / `skip` / `ask` missed-run policies and zero extra scheduler dependencies. Added `tzdata` so `ZoneInfo("Asia/Kolkata")` works reliably on Windows.
+
+## D010 — Ollama routing preference: local first, API key backup
+Per operator instruction, Phase 2 BrainGateway will prioritize local Ollama (`http://127.0.0.1:11434`, currently `llama3.2:3b` on Ollama `0.40.26`) and fall back to `OLLAMA_API_KEY` cloud access only when local is unavailable or insufficient. Credentials live only in git-ignored `.env`.

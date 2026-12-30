@@ -1,29 +1,33 @@
 # NOVAOS Progress
 
 ## Current Phase
-**Phase 0 — Inspect and scaffold** (**DONE** — exit test passed 2026-12-30)
+**Phase 1 — Core engine** (**DONE** — exit test passed 2026-12-30)
 
 ## Completed / Verified Working
-- Environment inspected and recorded in `docs/ENVIRONMENT_REPORT.md` (Windows 11, i5-1135G7, 7.75 GB RAM, MX450 2 GB, Python 3.11.9, Node 20.18.1 / 26.13.1, Git 2.56.1, FFmpeg 9.0.2, Piper, Docker CLI 29.10.2, Chrome/Edge/Playwright cache).
-- Core docs created: `docs/MASTER_PROMPT.md`, `docs/ENVIRONMENT_REPORT.md`, `docs/DECISIONS.md`, `docs/KNOWN_LIMITATIONS.md`, `docs/TEST_REPORT.md`, `AGENTS.md`, `README.md`, `.env.example`.
-- Folder layout scaffolded per Part C4 with `.gitignore`, `config/settings.yaml`, `docker-compose.yml` stub, and `.github/workflows/ci.yml`.
-- Python 3.11 `.venv` with SHA-256 hashed `requirements.lock` and `requirements-dev.lock` installed with `--require-hashes`.
-- FastAPI backend (`/health/live`, `/health/ready`, `/api/status`) passes `ruff`, `mypy`, `pytest` (4 passed), and `pip-audit` (0 vulns).
-- React/TS/Vite/Tailwind frontend shell passes `eslint`, `tsc --noEmit`, `vite build`, and `npm audit` (0 vulns).
-- One-command startup verified via `.\start_novaos.ps1` (backend + frontend + proxy returned HTTP 200; stop freed ports 8000 and 5173).
+- **Phase 0:** Environment report, docs, folder layout, FastAPI + React/TS/Vite/Tailwind shell, CI, start scripts (`c813a79`).
+- **Phase 1 Core Engine:**
+  - SQLAlchemy 2.0 ORM (`backend/database/models.py`) covering all 26 Part C5 tables + `auth_sessions`, UTC `UTCDateTime`, SQLite WAL + `foreign_keys=ON`, Alembic migration `099366b5d696` with append-only `audit_log` triggers.
+  - Task engine (`backend/orchestration/task_engine.py` + `state_machine.py`): 13 statuses, canonical `ALLOWED_TRANSITIONS`, atomic lease claiming, heartbeats, expired-lease recovery, checkpoints, concurrency limits, dependency-failure `BLOCKED` cascade, `COMPLETED` evidence gate, pause/resume/cancel/retry/edit.
+  - Standalone `TaskWorker` (`backend/orchestration/worker.py`) with parallel execution & graceful shutdown.
+  - Approval centre (`backend/actions/approvals.py`): payload SHA-256 hash binding, 48h expiry, edit resets approval, batch select, hard block preventing auto-approval of payments/subscriptions/bids/proposals/applications/destructive ops.
+  - External action ledger (`backend/actions/ledger.py`): `PREPARED -> APPROVED -> SENDING -> CONFIRMED | FAILED | UNKNOWN`, idempotency keys, suppression check, `SENDING` committed before send, never auto-retries `UNKNOWN`.
+  - DB-backed scheduler (`backend/orchestration/scheduler.py`): 5 default jobs, missed-run policies (`run_once_now`, `skip`, `ask`), zero duplicate backlogs.
+  - Security & cache: Argon2id login + sessions + CSRF + rate limits (`backend/security/auth.py`), append-only audit log, secret masking & log scrubbing, encrypted backup + verified restore (`backend/security/backup.py`), `RedisCache` + `InMemoryCache` fallback (`backend/cache/`), multi-process-without-Redis startup refusal.
+  - FastAPI routes wired: `/api/auth/*`, `/api/tasks/*`, `/api/approvals/*`, `/api/actions/*`, `/api/schedules/*`, `/api/audit`, DB+cache-backed `/health/ready`.
+  - Local `.env` (git-ignored) configured with `GEMINI_API_KEY`, `OPENAI_API_KEY`, `OLLAMA_API_KEY`, `OLLAMA_MODE=local_first`, and generated `NOVAOS_SECRET_KEY`. Local Ollama `0.40.26` detected running with `llama3.2:3b`.
+  - Phase 1 verification: `mypy` (0 issues / 42 files), `pytest` (15 passed incl. 20-task real subprocess kill-twice chaos test), `pip-audit` (0 vulns), `ruff` clean after wrapping 4 lines.
 
 ## Known Issues / Missing Environment Items
-- Ollama not installed (optional, local LLMs).
-- Redis not installed (optional for `local` profile; required for `production`).
-- Docker daemon stopped (CLI present; needed for Phase 15).
-- No external API credentials configured yet (expected at Phase 0).
-- System RAM is tight (7.75 GB total) and C: has ~23 GB free.
+- Redis not installed (optional in `local` single-process mode; required in `production` / multi-process).
+- Docker daemon stopped (needed in Phase 15).
+- `RedisCache` implementation was unit-checked for interface/startup rules, not yet tested against a live Redis server.
+- System RAM is 7.75 GB total and C: has ~23 GB free (keep local models small; `llama3.2:3b` is 2.0 GB).
 
 ## Exact Next Step
-Start a **new session** for **Phase 1: Core engine**:
-> Read `AGENTS.md` and `PROGRESS.md`, then sections C, D, G3, and J1 of `docs/MASTER_PROMPT.md`. Execute Phase 1 only.
+Start a **new session** for **Phase 2: Brains, caching and cost**:
+> Read `AGENTS.md` and `PROGRESS.md`, then sections E and D5 of `docs/MASTER_PROMPT.md`. Execute Phase 2 only.
 
-Phase 1 scope: SQLAlchemy/Alembic database + migrations, task engine with allowed transitions, atomic lease claiming & heartbeats, checkpoints, scheduler, approvals, external action ledger, append-only audit log, Argon2id login/sessions, Redis layer with in-memory fallback, and Phase 1 exit test (20 parallel mock tasks with dependencies, worker killed twice, no repeated step or duplicate external action).
+Phase 2 scope: `BrainGateway`, model registry, cost-aware routing (local Ollama `llama3.2:3b` first, `OLLAMA_API_KEY` backup, Gemini, OpenAI, mock), token budgets, response caching, `PERSONAL` data-class guardrails & redaction, and failover/checkpoint resume exit test.
 
 ## Commands to Run
 - Start backend + frontend: `.\start_novaos.ps1`

@@ -1,0 +1,21 @@
+# NOVAOS default configuration (non-secret)
+# Environment variables (NOVAOS_*) override values here.
+
+app:
+  name: NOVAOS
+  version: "0.1.0"
+  profile: local
+  timezone: Asia/Kolkata
+
+server:
+  host: 127.0.0.1
+  port: 8000
+  frontend_origin: http://127.0.0.1:5173
+
+concurrency:
+  global_limit: 4
+  per_agent_limit: 2
+  per_website_limit: 1
+
+budgets:
+  daily_paid_limit_usd: 0.0

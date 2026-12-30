@@ -1,0 +1,8 @@
+-c requirements.lock
+httpx
+pytest
+ruff
+mypy
+types-PyYAML
+pip-audit
+pip-tools

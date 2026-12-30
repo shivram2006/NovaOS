@@ -1,0 +1,3 @@
+# Docker Compose for NOVAOS production profile (implemented in Phase 15).
+# Local development does NOT require Docker; use start_novaos.ps1 / .bat / .sh.
+services: {}

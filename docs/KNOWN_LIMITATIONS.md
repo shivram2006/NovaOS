@@ -1,0 +1,19 @@
+# NOVAOS Known Limitations
+
+Items that are unavailable, untested, or deferred. Nothing listed here is described as finished.
+
+## Environment (as of Phase 0, 2026-12-30)
+- **Ollama not installed:** Local LLM execution is unavailable until installed (planned for Phase 2 testing).
+- **Redis not installed:** `local` profile uses single-process mode (in-memory fallback planned in Phase 1). Multi-process mode and `production` profile require Redis.
+- **Docker daemon not running:** Docker CLI `29.10.2` is installed, but the Docker Desktop Linux engine is stopped. Containerized `production` profile is untested until Phase 15.
+- **No external API credentials configured:** LLM providers, Freelancer.com, Upwork, Buffer, Gmail, Outlook, WhatsApp, etc. are not configured.
+- **System RAM is 7.75 GB (0.76 GB free at inspection):** Limits running heavy local models alongside browser/dev servers.
+- **Disk C: has ~23 GB free:** Monitor venv, Playwright, and media storage growth.
+
+## Implementation Scope (Phase 0)
+- Only project scaffolding, configuration, `/health/live`, `/health/ready`, `/api/status`, minimal frontend connectivity shell, CI workflow, and start scripts exist.
+- Database, task engine, approvals, ledger, brains, Chief of Staff, tools, memory, and all 9 agents are not yet built (Phases 1–14).
+- Migration check in CI is currently a Phase 0 stub because Alembic migrations are introduced in Phase 1.
+- Piper TTS binary is present, but no voice model has been downloaded or verified yet (deferred to Phase 14).
+- `start_novaos.bat` and `start_novaos.sh` are untested on CMD/POSIX shells (only `start_novaos.ps1` was smoke-tested on Windows PowerShell).
+- Minor warnings: `eslint-visitor-keys@5.0.1` prints `EBADENGINE` on Node `v20.18.1` (shell PATH; `C:\Program Files\nodejs\node.exe` is `v26.13.1`), and `starlette.testclient` logs a deprecation warning favoring `httpx2`.

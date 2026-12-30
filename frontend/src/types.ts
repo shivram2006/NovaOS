@@ -267,12 +267,25 @@ export interface FreelanceTrackerResponse {
   items: FreelanceTrackerItem[];
 }
 
+export interface ContentCalendarItem {
+  id: string;
+  brand: string;
+  platform: string;
+  format: string;
+  status: string;
+  title: string;
+  external_post_id: string | null;
+  external_url: string | null;
+  created_at: string;
+}
+
 export type PageId =
   | "overview"
   | "command"
   | "tasks"
   | "approvals"
   | "applications"
+  | "content"
   | "agents"
   | "brains"
   | "memory"

@@ -1,0 +1,38 @@
+name: social_media
+version: "1.0.0"
+purpose: "Generate 7-day content calendars, hooks, captions, hashtags, and code-rendered HTML post/carousel templates per brand. Publishes/drafts via Buffer after operator approval."
+capabilities:
+  - trend_ideation
+  - content_calendar
+  - html_post_rendering
+  - carousel_rendering
+  - buffer_publishing
+input_schema:
+  type: object
+  properties:
+    brand:
+      type: string
+    topics:
+      type: array
+    post_count:
+      type: integer
+output_schema:
+  type: object
+  properties:
+    calendar:
+      type: array
+    rendered_posts:
+      type: array
+tools:
+  - files
+  - http_api
+permissions:
+  - READ
+  - WRITE
+  - EXTERNAL_ACTION
+data_classes:
+  - PUBLIC
+  - INTERNAL
+default_budget_tokens: 10000
+default_max_model_calls: 6
+test_only: false

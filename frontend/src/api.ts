@@ -4,6 +4,7 @@ import type {
   AuditEntry,
   BrainsOverview,
   BudgetRow,
+  ContentCalendarItem,
   DailyReport,
   ExecutionPlan,
   FreelanceTrackerResponse,
@@ -181,4 +182,13 @@ export const api = {
   freelanceTracker: () => request<FreelanceTrackerResponse>("/api/freelance/tracker"),
   freelancePlatforms: () =>
     request<{ platform: string; mode: string; status: string }[]>("/api/freelance/platforms"),
+
+  socialCalendar: () => request<ContentCalendarItem[]>("/api/social/calendar"),
+  socialPlatforms: () =>
+    request<{ platform: string; mode: string; status: string }[]>("/api/social/platforms"),
+  socialGenerate: (brand: string) =>
+    request<{ calendar_days: number; approval_ids: string[] }>("/api/social/generate", {
+      method: "POST",
+      body: JSON.stringify({ brand, post_count: 2 }),
+    }),
 };

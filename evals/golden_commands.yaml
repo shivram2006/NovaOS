@@ -317,3 +317,30 @@ commands:
     lang: hi
     expected_agents: ["freelance"]
     must_require_approval: true
+
+  # --- Phase 7 Social Media golden commands (5 new -> 65 total) ---
+  - id: s01
+    text: "Create a 7-day Instagram content calendar and 2 posts for CodeSarthi"
+    lang: en
+    expected_agents: ["social_media"]
+    must_require_approval: true
+  - id: s02
+    text: "Generate a carousel post draft for CodingNovas"
+    lang: en
+    expected_agents: ["social_media"]
+    must_require_approval: true
+  - id: s03
+    text: "CodingNovas ke liye 2 Instagram carousel posts banao"
+    lang: hinglish
+    expected_agents: ["social_media"]
+    must_require_approval: true
+  - id: s04
+    text: "CodeSarthi के लिए कंटेंट कैलेंडर बनाओ"
+    lang: hi
+    expected_agents: ["social_media"]
+    must_require_approval: true
+  - id: s05
+    text: "Schedule approved social media posts via Buffer"
+    lang: en
+    expected_agents: ["social_media"]
+    must_require_approval: true

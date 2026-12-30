@@ -162,3 +162,24 @@
 - Proposal validator blocked generic filler phrases (`Dear Sir/Madam`, `I am a hardworking`) and unverified proof URLs.
 - End-to-end API flow created 3 hash-bound proposals & tracker entries, edited 1 (status reset to `PENDING`), approved it, verified `submitted == 0` (zero live bids sent), updated manual outcome to `WON`, and confirmed real `win_rate_pct == 100.0`.
 - `FreelancerAdapter` and `UpworkAdapter` contract-tested via `httpx.MockTransport`; report `AWAITING_CONFIGURATION` when tokens are absent.
+
+---
+
+## Phase 7 — Social Media Content Factory Agent (H2) (2026-12-30)
+
+**Exit test:** One command creates a 7-day calendar and 2 finished posts, operator approves one, and it passes Buffer draft contract test (or saves as Buffer draft if key exists). — **PASSED**
+
+| Check | Command | Result |
+|---|---|---|
+| Golden eval (65 commands, +5 Phase 7) | `.\.venv\Scripts\python.exe -m evals.runner` | PASS (`valid=100%`, `agent=100%`, `approval=100%`, `blocked=100%`, `clarify=100%`) |
+| Backend lint | `.\.venv\Scripts\ruff.exe check backend tests evals` | PASS (All checks passed!) |
+| Backend type check | `.\.venv\Scripts\mypy.exe backend evals` | PASS (0 issues in 84 source files) |
+| Backend tests (Phases 0–7 + chaos + security) | `.\.venv\Scripts\python.exe -m pytest -v` | PASS (41 passed in 41.77s; 1 non-blocking Starlette `httpx2` warning) |
+| Frontend lint / typecheck / build | `cd frontend; npm run lint; npm run typecheck; npm run build` | PASS (`lint=0`, `typecheck=0`, `build=0`, 212.79 kB JS) |
+
+### Phase 7 Highlights (`tests/integration/test_phase7_exit.py`)
+- Discovered `social_media` plug-in (`test_only: false`) and ran `prepare -> execute -> validate -> summarise`.
+- Generated 7-day content calendar (mixing posts & carousels) and rendered 2 safe HTML templates (`1080x1080` / `1080x1350`, code-rendered text — not image models).
+- QA validator blocked missing CTA, duplicate captions, unknown media rights, and unsafe margins (`<36px` padding).
+- Buffer GraphQL API adapter (`POST https://api.buffer.com`) passed mock contract test (`saveToDraft: true`); reports `AWAITING_CONFIGURATION` when `BUFFER_ACCESS_TOKEN` is unset.
+- Full API flow generated 7 calendar rows, approved 1 post, saved draft receipt (`buf-post-123` + URL) into `content_items`.

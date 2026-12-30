@@ -425,3 +425,30 @@ commands:
     lang: hi
     expected_agents: ["private_jobs", "resume"]
     must_require_approval: false
+
+  # --- Phase 11 Government Jobs golden commands (5 new -> 85 total) ---
+  - id: g01
+    text: "Check new SSC and RPSC recruitment notices and eligibility"
+    lang: en
+    expected_agents: ["govt_jobs"]
+    must_require_approval: false
+  - id: g02
+    text: "Verify my age eligibility for ISRO scientist notice"
+    lang: en
+    expected_agents: ["govt_jobs"]
+    must_require_approval: false
+  - id: g03
+    text: "Track UPSC and BARC corrigendum and deadline reminders"
+    lang: en
+    expected_agents: ["govt_jobs"]
+    must_require_approval: false
+  - id: g04
+    text: "RSSB aur DRDO govt job deadlines check karo"
+    lang: hinglish
+    expected_agents: ["govt_jobs"]
+    must_require_approval: false
+  - id: g05
+    text: "सीएसआईआर और आईसीएआर सरकारी भर्ती की पात्रता जांचो"
+    lang: hi
+    expected_agents: ["govt_jobs"]
+    must_require_approval: false

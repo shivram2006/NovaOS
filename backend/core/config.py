@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     )
 
     app_name: str = "NOVAOS"
-    version: str = "0.11.0"
+    version: str = "0.12.0"
     profile: Literal["local", "production"] = "local"
     env: str = "development"
     timezone: str = "Asia/Kolkata"
@@ -65,7 +65,7 @@ class Settings(BaseSettings):
     backup_dir: str = str((PROJECT_ROOT / "storage" / "backups").as_posix())
     backup_key_path: str = str((PROJECT_ROOT / "config" / ".backup.key").as_posix())
     daily_paid_limit_usd: float = Field(default=0.0, ge=0.0)
-    phase: int = 10
+    phase: int = 11
 
     @field_validator("host")
     @classmethod

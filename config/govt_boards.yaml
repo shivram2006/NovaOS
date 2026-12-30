@@ -1,0 +1,41 @@
+# Official Indian Government Recruitment Boards (Part H6)
+# Public official pages/PDFs only, low request rate, respect robots.txt.
+# Checked: 2026-12-30.
+
+boards:
+  - code: SSC
+    name: Staff Selection Commission
+    official_url: https://ssc.gov.in/
+    min_interval_hours: 6
+  - code: UPSC
+    name: Union Public Service Commission
+    official_url: https://upsc.gov.in/
+    min_interval_hours: 6
+  - code: RSSB
+    name: Rajasthan Staff Selection Board
+    official_url: https://rssb.rajasthan.gov.in/
+    min_interval_hours: 6
+  - code: RPSC
+    name: Rajasthan Public Service Commission
+    official_url: https://rpsc.rajasthan.gov.in/
+    min_interval_hours: 6
+  - code: ISRO
+    name: Indian Space Research Organisation
+    official_url: https://www.isro.gov.in/Careers.html
+    min_interval_hours: 12
+  - code: DRDO
+    name: Defence Research and Development Organisation
+    official_url: https://www.drdo.gov.in/careers
+    min_interval_hours: 12
+  - code: BARC
+    name: Bhabha Atomic Research Centre
+    official_url: https://www.barc.gov.in/careers/
+    min_interval_hours: 12
+  - code: CSIR
+    name: Council of Scientific and Industrial Research
+    official_url: https://www.csir.res.in/
+    min_interval_hours: 12
+  - code: ICAR
+    name: Indian Council of Agricultural Research
+    official_url: https://icar.org.in/
+    min_interval_hours: 12

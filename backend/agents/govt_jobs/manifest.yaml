@@ -1,0 +1,36 @@
+name: govt_jobs
+version: "1.0.0"
+purpose: "Monitor official government recruitment notices by hash diff, extract cited PDF fields, compute eligibility strictly in code, track corrigenda, and emit 7/3/1-day reminders."
+capabilities:
+  - govt_notice_tracking
+  - pdf_hash_diff
+  - code_eligibility_check
+  - deadline_reminders
+input_schema:
+  type: object
+  properties:
+    notices:
+      type: array
+    candidate:
+      type: object
+    today:
+      type: string
+output_schema:
+  type: object
+  properties:
+    results:
+      type: array
+    reminders:
+      type: array
+tools:
+  - http_api
+  - files
+permissions:
+  - READ
+  - WRITE
+data_classes:
+  - PUBLIC
+  - PERSONAL
+default_budget_tokens: 6000
+default_max_model_calls: 2
+test_only: false

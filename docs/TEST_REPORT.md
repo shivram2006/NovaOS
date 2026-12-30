@@ -241,3 +241,25 @@
 - Discovered `private_jobs` plug-in (`test_only: false`) via `manifest.yaml` (NO LinkedIn automated browsing/scraping).
 - From **20 sample listings**: removed **4 cross-source duplicates**, flagged **2 scams** (registration fee + personal Gmail recruiter; unrealistic entry pay + Yahoo recruiter), filtered **2 low-salary roles**, ranked **12 clean matches**, and built **1 full application package** using H4 `tailor_resume()` (zero unsupported facts) with form Q&A drafts and hash-bound `Approval` (`action_type="application"`).
 - Eval-driven fixes: added missing job-search synonyms to `recipes/private_jobs.yaml` and suppressed `email_triage` when `"alert email"` appears inside a `private_jobs` query.
+
+---
+
+## Phase 11 — Government Job Intelligence Agent (H6) (2026-12-30)
+
+**Exit test:** 5 notices processed with dates, age limits, PDF page refs, hash-diff change detection, corrigendum reminder suppression, and exact age boundary unit tests. — **PASSED**
+
+| Check | Command | Result |
+|---|---|---|
+| Golden eval (85 commands, +5 Phase 11) | `.\.venv\Scripts\python.exe -m evals.runner` | PASS (`valid=100%`, `agent=100%`, `approval=100%`, `blocked=100%`, `clarify=100%`, `failures=[]`) |
+| Backend lint | `.\.venv\Scripts\ruff.exe check backend tests evals` | PASS (All checks passed! — after wrapping 2 `E501` lines) |
+| Backend type check | `.\.venv\Scripts\mypy.exe backend evals` | PASS (Success: no issues found in 101 source files — after `Literal` annotations) |
+| Full backend tests (Phases 0–11 + chaos + security) | `.\.venv\Scripts\python.exe -m pytest -v` | PASS (47 passed, 1 non-blocking Starlette `httpx2` warning, 347.10s) |
+| Post-fix targeted Phase 11 & health tests | `.\.venv\Scripts\python.exe -m pytest -v tests/integration/test_phase11_exit.py tests/unit/test_health.py` | PASS (9 passed, 1 warning, 36.32s) |
+
+### Phase 11 Highlights (`tests/integration/test_phase11_exit.py`)
+- Discovered `govt_jobs` plug-in (`test_only: false`) via `manifest.yaml`; configured 9 official boards in `config/govt_boards.yaml` (SSC, UPSC, RSSB, RPSC, ISRO, DRDO, BARC, CSIR, ICAR).
+- Verified SHA-256 content hash-diffing skips unchanged notice bytes and only flags changed content for extraction.
+- Evaluated 5 notices (SSC, UPSC, RPSC, ISRO, DRDO corrigendum) strictly in code (`evaluate_eligibility`) with PDF page references, category relaxation (`+3 yr` OBC), `ELIGIBLE`/`NOT_ELIGIBLE`/`NEEDS_CHECK` outcomes, and clear reasons.
+- Verified deadline reminders emit `7_day`, `3_day`, and `1_day` windows and suppress superseded notices after a corrigendum.
+- Exact age boundary unit tests passed (18th birthday exact, 1 day shy of 18, UR overage vs OBC relaxation, missing DOB, unknown `PwBD` category -> `NEEDS_CHECK`, and leap-year Feb 29 DOB).
+- API routes `GET /api/jobs/govt/boards` and `POST /api/jobs/govt/evaluate` registered and tested via `backend/api/routes/govt_jobs.py`.

@@ -21,6 +21,7 @@ from backend.api.routes.chief import router as chief_router
 from backend.api.routes.core import router as core_router
 from backend.api.routes.events import router as events_router
 from backend.api.routes.freelance import router as freelance_router
+from backend.api.routes.govt_jobs import router as govt_jobs_router
 from backend.api.routes.phase5 import router as phase5_router
 from backend.api.routes.private_jobs import router as private_jobs_router
 from backend.api.routes.research import router as research_router
@@ -70,6 +71,7 @@ class StatusResponse(BaseModel):
         "agent_research_ready",
         "agent_resume_ready",
         "agent_private_jobs_ready",
+        "agent_govt_jobs_ready",
     ]
     timestamp_utc: str
 
@@ -170,7 +172,7 @@ def create_app(settings: Settings | None = None, *, auto_migrate: bool = True) -
             timezone=cfg.timezone,
             paid_limit_usd=cfg.daily_paid_limit_usd,
             cache_backend=cache.backend_name,
-            status="agent_private_jobs_ready",
+            status="agent_govt_jobs_ready",
             timestamp_utc=_now_utc_iso(),
         )
 
@@ -186,6 +188,7 @@ def create_app(settings: Settings | None = None, *, auto_migrate: bool = True) -
     app.include_router(research_router)
     app.include_router(resume_router)
     app.include_router(private_jobs_router)
+    app.include_router(govt_jobs_router)
     app.include_router(core_router)
 
     return app

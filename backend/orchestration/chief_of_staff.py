@@ -103,6 +103,13 @@ def _compose_multi_recipe_plan(
             matched = [r for r in matched if r.id != "private_jobs"]
     if "private_jobs" in ids and "email_triage" in ids and "alert email" in lower:
         matched = [r for r in matched if r.id != "email_triage"]
+    if (
+        "leads_outreach" in ids
+        and "email_triage" in ids
+        and "outreach email" in lower
+        and not any(k in lower for k in ("inbox", "classify", "unread", "triage", "thread"))
+    ):
+        matched = [r for r in matched if r.id != "email_triage"]
 
     tasks: list[PlanTask] = []
     seen_agents: set[str] = set()

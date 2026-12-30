@@ -452,3 +452,30 @@ commands:
     lang: hi
     expected_agents: ["govt_jobs"]
     must_require_approval: false
+
+  # --- Phase 12 Leads & CRM golden commands (5 new -> 90 total) ---
+  - id: l01
+    text: "Import 100 CSV business leads, deduplicate phone numbers, and draft 10 personal outreach emails"
+    lang: en
+    expected_agents: ["leads"]
+    must_require_approval: true
+  - id: l02
+    text: "Score local school and coaching institute leads in our CRM with public evidence"
+    lang: en
+    expected_agents: ["leads"]
+    must_require_approval: true
+  - id: l03
+    text: "Prepare opted-in WhatsApp outreach drafts for pharmacy leads and block suppressed contacts"
+    lang: en
+    expected_agents: ["leads"]
+    must_require_approval: true
+  - id: l04
+    text: "Local business leads ko clean karke 10 outreach drafts ready karo"
+    lang: hinglish
+    expected_agents: ["leads"]
+    must_require_approval: true
+  - id: l05
+    text: "अस्पताल और होटल क्लाइंट की लीड्स छांटकर आउटरीच ड्राफ्ट बनाओ"
+    lang: hi
+    expected_agents: ["leads"]
+    must_require_approval: true

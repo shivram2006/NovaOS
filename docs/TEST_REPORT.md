@@ -263,3 +263,25 @@
 - Verified deadline reminders emit `7_day`, `3_day`, and `1_day` windows and suppress superseded notices after a corrigendum.
 - Exact age boundary unit tests passed (18th birthday exact, 1 day shy of 18, UR overage vs OBC relaxation, missing DOB, unknown `PwBD` category -> `NEEDS_CHECK`, and leap-year Feb 29 DOB).
 - API routes `GET /api/jobs/govt/boards` and `POST /api/jobs/govt/evaluate` registered and tested via `backend/api/routes/govt_jobs.py`.
+
+---
+
+## Phase 12 — Lead Generation and CRM Agent (H7) (2026-12-30)
+
+**Exit test:** Import 100 messy rows, get correct deduplication, 10 qualified leads with evidence and drafts, and prove that a suppressed contact cannot be messaged. — **PASSED**
+
+| Check | Command | Result |
+|---|---|---|
+| Golden eval (90 commands, +5 Phase 12) | `.\.venv\Scripts\python.exe -m evals.runner` | PASS (`valid=100%`, `agent=100%`, `approval=100%`, `blocked=100%`, `clarify=100%`, `failures=[]`) |
+| Backend lint | `.\.venv\Scripts\ruff.exe check backend tests evals` | PASS (All checks passed! — after wrapping 3 `E501` lines) |
+| Backend type check | `.\.venv\Scripts\mypy.exe backend evals` | PASS (Success: no issues found in 108 source files) |
+| Full backend tests (Phases 0–12 + chaos + security) | `.\.venv\Scripts\python.exe -m pytest -v` | 50 passed, 1 test assertion (`201 == 200` on `/api/auth/setup`) fixed below |
+| Re-run Phase 12 exit test | `.\.venv\Scripts\python.exe -m pytest -v tests/integration/test_phase12_exit.py` | PASS (4 passed, 1 non-blocking Starlette `httpx2` warning, 45.25s) |
+
+### Phase 12 Highlights (`tests/integration/test_phase12_exit.py`)
+- Discovered `leads` plug-in (`test_only: false`) via `manifest.yaml`; covers all 10 H7 business categories.
+- Imported **100 messy rows** (plus Excel `.xlsx` round-trip via `openpyxl`): normalized Indian/international phone formats, deduplicated 8 duplicates, rejected 10 invalid rows, flagged & stripped **2 prompt-injection rows** (G2).
+- Enforced **daily cap (`10/day`)** with transparent scoring, public evidence, identified need, recorded source/consent, and explicit opt-out line in every draft.
+- Enforced **WhatsApp opt-in gate**: skipped all non-opted-in leads (only 8 opted-in drafted); `WhatsAppCloudAdapter` passed `httpx.MockTransport` contract test (`docs checked 2026-12-30`) and reports `AWAITING_CONFIGURATION` when keys are absent.
+- Proven **action ledger suppression enforcement**: suppressed contact added using a formatted phone variant (`+91 XXXXX-XXXXX`) raised `SuppressedTargetError` inside `execute_external_action()` with **0 calls** to the mock sender.
+- Eval-driven fix: suppressed `email_triage` in `chief_of_staff.py` when `leads_outreach` matches `"outreach email"` without inbox/classify intent.

@@ -1,0 +1,46 @@
+name: leads
+version: "1.0.0"
+purpose: "Import messy CSV/Excel/manual leads, normalise phones, deduplicate, research public business needs with evidence, score leads, draft compliant personalised outreach (default max 10/day with opt-out), enforce suppression list and WhatsApp opt-in gate."
+capabilities:
+  - lead_import_clean
+  - phone_dedup
+  - evidence_lead_scoring
+  - compliant_outreach_drafting
+  - suppression_enforcement
+input_schema:
+  type: object
+  properties:
+    rows:
+      type: array
+    csv_text:
+      type: string
+    channel:
+      type: string
+    daily_limit:
+      type: integer
+    suppressed_values:
+      type: array
+output_schema:
+  type: object
+  properties:
+    import_summary:
+      type: object
+    qualified_leads:
+      type: array
+    drafts:
+      type: array
+    skipped:
+      type: array
+tools:
+  - files
+  - http_api
+permissions:
+  - READ
+  - WRITE
+  - EXTERNAL_ACTION
+data_classes:
+  - PUBLIC
+  - PERSONAL
+default_budget_tokens: 8000
+default_max_model_calls: 3
+test_only: false

@@ -57,10 +57,21 @@ def _assert_not_suppressed(db: Session, action_type: str, target: str) -> None:
     channel = "email" if "email" in action_type else (
         "whatsapp" if "whatsapp" in action_type else action_type
     )
+    candidates = {normalized}
+    if channel == "whatsapp":
+        digits = "".join(ch for ch in normalized if ch.isdigit())
+        if len(digits) == 10:
+            candidates.add(f"+91{digits}")
+            candidates.add(digits)
+        elif len(digits) == 12 and digits.startswith("91"):
+            candidates.add(f"+{digits}")
+            candidates.add(digits[2:])
+        elif 10 <= len(digits) <= 15:
+            candidates.add(f"+{digits}")
     hit = db.scalar(
         select(SuppressionEntry).where(
             SuppressionEntry.channel == channel,
-            SuppressionEntry.value == normalized,
+            SuppressionEntry.value.in_(candidates),
         )
     )
     if hit is not None:

@@ -16,8 +16,10 @@ from sqlalchemy import text
 from backend.actions.ledger import recover_stuck_sending_actions
 from backend.api.routes.approvals import router as approvals_router
 from backend.api.routes.auth import router as auth_router
+from backend.api.routes.brains import router as brains_router
 from backend.api.routes.core import router as core_router
 from backend.api.routes.tasks import router as tasks_router
+from backend.brains.registry import sync_registry_to_db
 from backend.cache.manager import build_cache
 from backend.core.config import Settings, get_settings
 from backend.core.logging import configure_logging, request_id_var
@@ -49,7 +51,7 @@ class StatusResponse(BaseModel):
     timezone: str
     paid_limit_usd: float
     cache_backend: str
-    status: Literal["core_engine"]
+    status: Literal["core_engine", "brains_ready"]
     timestamp_utc: str
 
 
@@ -74,6 +76,7 @@ def create_app(settings: Settings | None = None, *, auto_migrate: bool = True) -
             recover_expired_leases(session)
             recover_stuck_sending_actions(session)
             seed_default_schedules(session, tz_name=cfg.timezone)
+            sync_registry_to_db(session)
         yield
         db.dispose()
 
@@ -148,13 +151,14 @@ def create_app(settings: Settings | None = None, *, auto_migrate: bool = True) -
             timezone=cfg.timezone,
             paid_limit_usd=cfg.daily_paid_limit_usd,
             cache_backend=cache.backend_name,
-            status="core_engine",
+            status="brains_ready",
             timestamp_utc=_now_utc_iso(),
         )
 
     app.include_router(auth_router)
     app.include_router(tasks_router)
     app.include_router(approvals_router)
+    app.include_router(brains_router)
     app.include_router(core_router)
 
     return app

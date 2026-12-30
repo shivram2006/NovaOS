@@ -1,0 +1,131 @@
+# NOVAOS Model & Provider Registry Configuration
+# Model names live here in config, NOT hardcoded in Python (Part E1).
+# Unknown costs/limits/quotas are left null ("unknown") and never guessed.
+# Official docs checked: 2026-12-30.
+
+providers:
+  - id: ollama_local
+    name: "Ollama (Local)"
+    kind: ollama_local
+    base_url_env: OLLAMA_BASE_URL
+    default_base_url: "http://127.0.0.1:11434"
+    api_key_env: null
+    priority: 10
+    data_use_policy: "local_only"
+    allows_personal_data: true
+    free_tier: true
+    checked_date: "2026-12-30"
+    docs_url: "https://github.com/ollama/ollama/blob/main/docs/api.md"
+
+  - id: ollama_cloud
+    name: "Ollama Cloud (Backup)"
+    kind: ollama_cloud
+    base_url_env: null
+    default_base_url: "https://ollama.com"
+    api_key_env: OLLAMA_API_KEY
+    priority: 20
+    data_use_policy: "unknown"
+    allows_personal_data: false
+    free_tier: false
+    checked_date: "2026-12-30"
+    docs_url: "https://ollama.com/blog/cloud-models"
+
+  - id: gemini
+    name: "Google Gemini (AI Studio)"
+    kind: openai_compat
+    base_url_env: null
+    default_base_url: "https://generativelanguage.googleapis.com/v1beta/openai"
+    api_key_env: GEMINI_API_KEY
+    priority: 30
+    # Free tier terms allow Google to use prompts for product improvement/human review.
+    # Flip allows_personal_data to true ONLY if switched to a Paid billing account.
+    data_use_policy: "free_tier_may_train"
+    allows_personal_data: false
+    free_tier: true
+    checked_date: "2026-12-30"
+    docs_url: "https://ai.google.dev/gemini-api/docs/openai"
+
+  - id: openai
+    name: "OpenAI"
+    kind: openai_compat
+    base_url_env: null
+    default_base_url: "https://api.openai.com/v1"
+    api_key_env: OPENAI_API_KEY
+    priority: 40
+    # Official API policy: API inputs/outputs are not used to train models by default.
+    data_use_policy: "api_no_training"
+    allows_personal_data: true
+    free_tier: false
+    checked_date: "2026-12-30"
+    docs_url: "https://openai.com/policies/api-data-usage-policies/"
+
+  - id: anthropic
+    name: "Anthropic Claude"
+    kind: awaiting_adapter
+    base_url_env: null
+    default_base_url: "https://api.anthropic.com"
+    api_key_env: ANTHROPIC_API_KEY
+    priority: 50
+    data_use_policy: "unknown"
+    allows_personal_data: false
+    free_tier: false
+    checked_date: "2026-12-30"
+    docs_url: "https://docs.anthropic.com/"
+
+  - id: xai
+    name: "xAI Grok"
+    kind: openai_compat
+    base_url_env: null
+    default_base_url: "https://api.x.ai/v1"
+    api_key_env: XAI_API_KEY
+    priority: 60
+    data_use_policy: "unknown"
+    allows_personal_data: false
+    free_tier: false
+    checked_date: "2026-12-30"
+    docs_url: "https://docs.x.ai/"
+
+models:
+  - id: "ollama_local/llama3.2:3b"
+    provider_id: ollama_local
+    name: "llama3.2:3b"
+    tier: local
+    capabilities: ["chat", "json", "classification", "extraction", "rewrite"]
+    context_window: null
+    input_cost_per_1k: 0.0
+    output_cost_per_1k: 0.0
+    free_tier_info: "Local hardware (zero API cost)"
+    checked_date: "2026-12-30"
+
+  - id: "ollama_cloud/llama3.2:3b"
+    provider_id: ollama_cloud
+    name: "llama3.2:3b"
+    tier: small
+    capabilities: ["chat", "json", "classification", "extraction", "draft"]
+    context_window: null
+    input_cost_per_1k: null
+    output_cost_per_1k: null
+    free_tier_info: "unknown"
+    checked_date: "2026-12-30"
+
+  - id: "gemini/gemini-2.0-flash"
+    provider_id: gemini
+    name: "gemini-2.0-flash"
+    tier: mid
+    capabilities: ["chat", "json", "classification", "extraction", "draft", "summary"]
+    context_window: null
+    input_cost_per_1k: 0.0
+    output_cost_per_1k: 0.0
+    free_tier_info: "Free tier available (rate-limited; check AI Studio quotas)"
+    checked_date: "2026-12-30"
+
+  - id: "openai/gpt-4o-mini"
+    provider_id: openai
+    name: "gpt-4o-mini"
+    tier: strong
+    capabilities: ["chat", "json", "classification", "extraction", "draft", "summary", "planning"]
+    context_window: null
+    input_cost_per_1k: null
+    output_cost_per_1k: null
+    free_tier_info: "Paid API (set NOVAOS_DAILY_PAID_LIMIT_USD > 0 to allow paid calls)"
+    checked_date: "2026-12-30"

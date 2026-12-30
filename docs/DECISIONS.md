@@ -31,3 +31,6 @@ Implemented `one_time`, `interval`, `daily`, and `deadline` scheduling directly 
 
 ## D010 — Ollama routing preference: local first, API key backup
 Per operator instruction, Phase 2 BrainGateway will prioritize local Ollama (`http://127.0.0.1:11434`, currently `llama3.2:3b` on Ollama `0.40.26`) and fall back to `OLLAMA_API_KEY` cloud access only when local is unavailable or insufficient. Credentials live only in git-ignored `.env`.
+
+## D011 — Lean `httpx` provider adapters behind `BrainGateway`
+To keep `.venv` small and avoid heavy transitive dependencies on a 7.75 GB RAM laptop, Phase 2 implements thin, verified `httpx` adapters (Ollama local/cloud, OpenAI-compatible for OpenAI/Gemini, and Mock) behind the `BrainAdapter` protocol. LiteLLM can be added behind the same interface later if a measured need appears.

@@ -46,3 +46,25 @@
 - `tests/chaos/test_phase1_exit.py`: 20-task DAG (8 parallel roots, 6 tier-2 dependents, 4 approved external-action sending tasks, 2 fan-in finals); real OS worker subprocesses killed twice via `proc.kill()` mid-execution; recovered via lease expiry; **20/20 tasks `COMPLETED` with evidence, 40/40 unique steps executed exactly once, 4/4 external actions confirmed exactly once**.
 - `tests/unit/test_core_engine.py`: state machine rejections, `COMPLETED` evidence gate, dependency failure `BLOCKED` cascade, lease expiry + concurrency limits (global/agent/website), approvals (SHA-256 hash binding, payload edit resets approval, expiry never means yes, batch selection, hard block on `NEVER_AUTO_APPROVE`), external action ledger (idempotency, suppression list block, `UNKNOWN` never auto-retried + verified resolution), scheduler missed-run policies (`run_once_now`, `skip`, `ask`), Argon2id auth + CSRF + rate limit + SQLite trigger append-only `audit_log`, encrypted backup + integrity-checked restore, cache flush safety.
 - `tests/unit/test_health.py`: `/health/live`, `/health/ready`, `/api/status`, loopback enforcement, multi-process-without-Redis refusal, production-without-Redis refusal, secret masking and log scrubbing.
+
+---
+
+## Phase 2 — Brains, caching and cost (2026-12-30)
+
+**Exit test:** Mock quota failure mid-task switches provider and resumes from checkpoint; repeated request is served from cache; `PERSONAL` data is refused by a provider not cleared for it. — **PASSED**
+
+| Check | Command | Result |
+|---|---|---|
+| Backend lint | `.\.venv\Scripts\ruff.exe check backend tests` | PASS (All checks passed!) |
+| Backend type check | `.\.venv\Scripts\mypy.exe backend` | PASS (0 issues in 54 source files) |
+| Backend tests (Phases 0–2 + chaos) | `.\.venv\Scripts\python.exe -m pytest -v` | PASS (22 passed in 21.43s; 1 non-blocking Starlette `httpx2` warning) |
+| Backend vuln scan | `.\.venv\Scripts\pip-audit.exe -r requirements.lock` | PASS (0 known vulnerabilities) |
+| Live local Ollama smoke test | `OllamaAdapter` → `http://127.0.0.1:11434` (`llama3.2:3b`) | PASS (`'READY'`, `prompt_tok=41`, `comp_tok=2`, zero paid spend) |
+
+### Phase 2 Verification Highlights
+- **Failover & checkpoint resume:** Step 1 completed on `prov_a` and checkpointed; Step 2 hit `ProviderQuotaExhaustedError` → cooled down `prov_a`, failed over to `prov_b` with compact handoff (no shared-history claim), Step 1 never re-ran, `llm_calls` recorded `['ok', 'quota_exhausted', 'ok']`.
+- **Caching:** Repeated deterministic call returned `cache_hit=True`, `route_level="cache"`, provider called strictly once, real `hit_rate_pct=50.0` recorded in DB.
+- **Privacy / Data classes:** `PERSONAL` refused by non-cleared free provider (`DataClassPolicyError`); reversible PII redaction replaces emails/phones/PAN/Aadhaar with placeholders and restores locally; `PERSONAL` never written to Redis/in-memory cache; `SECRET` blocked by both class and key-pattern detection.
+- **Budgets & resilience:** Paid calls blocked when `NOVAOS_DAILY_PAID_LIMIT_USD=0`; 80% threshold switches routing to cheaper local tier; 100% pauses with `BudgetExceededError`; transient 5xx retries with backoff+jitter; 429 cooldown + failover; invalid JSON repair attempt succeeds.
+- **HTTP adapters:** `OllamaAdapter` and `OpenAICompatAdapter` contract-tested via `httpx.MockTransport` (docs checked `2026-12-30`).
+- **API:** `/api/brains` returns masked keys only (no raw secrets) and real usage/cache statistics; toggle and budget upsert routes work with owner + CSRF checks.

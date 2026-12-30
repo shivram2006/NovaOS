@@ -1,33 +1,33 @@
 # NOVAOS Progress
 
 ## Current Phase
-**Phase 1 — Core engine** (**DONE** — exit test passed 2026-12-30)
+**Phase 2 — Brains, caching and cost** (**DONE** — exit test passed 2026-12-30)
 
 ## Completed / Verified Working
-- **Phase 0:** Environment report, docs, folder layout, FastAPI + React/TS/Vite/Tailwind shell, CI, start scripts (`c813a79`).
-- **Phase 1 Core Engine:**
-  - SQLAlchemy 2.0 ORM (`backend/database/models.py`) covering all 26 Part C5 tables + `auth_sessions`, UTC `UTCDateTime`, SQLite WAL + `foreign_keys=ON`, Alembic migration `099366b5d696` with append-only `audit_log` triggers.
-  - Task engine (`backend/orchestration/task_engine.py` + `state_machine.py`): 13 statuses, canonical `ALLOWED_TRANSITIONS`, atomic lease claiming, heartbeats, expired-lease recovery, checkpoints, concurrency limits, dependency-failure `BLOCKED` cascade, `COMPLETED` evidence gate, pause/resume/cancel/retry/edit.
-  - Standalone `TaskWorker` (`backend/orchestration/worker.py`) with parallel execution & graceful shutdown.
-  - Approval centre (`backend/actions/approvals.py`): payload SHA-256 hash binding, 48h expiry, edit resets approval, batch select, hard block preventing auto-approval of payments/subscriptions/bids/proposals/applications/destructive ops.
-  - External action ledger (`backend/actions/ledger.py`): `PREPARED -> APPROVED -> SENDING -> CONFIRMED | FAILED | UNKNOWN`, idempotency keys, suppression check, `SENDING` committed before send, never auto-retries `UNKNOWN`.
-  - DB-backed scheduler (`backend/orchestration/scheduler.py`): 5 default jobs, missed-run policies (`run_once_now`, `skip`, `ask`), zero duplicate backlogs.
-  - Security & cache: Argon2id login + sessions + CSRF + rate limits (`backend/security/auth.py`), append-only audit log, secret masking & log scrubbing, encrypted backup + verified restore (`backend/security/backup.py`), `RedisCache` + `InMemoryCache` fallback (`backend/cache/`), multi-process-without-Redis startup refusal.
-  - FastAPI routes wired: `/api/auth/*`, `/api/tasks/*`, `/api/approvals/*`, `/api/actions/*`, `/api/schedules/*`, `/api/audit`, DB+cache-backed `/health/ready`.
-  - Local `.env` (git-ignored) configured with `GEMINI_API_KEY`, `OPENAI_API_KEY`, `OLLAMA_API_KEY`, `OLLAMA_MODE=local_first`, and generated `NOVAOS_SECRET_KEY`. Local Ollama `0.40.26` detected running with `llama3.2:3b`.
-  - Phase 1 verification: `mypy` (0 issues / 42 files), `pytest` (15 passed incl. 20-task real subprocess kill-twice chaos test), `pip-audit` (0 vulns), `ruff` clean after wrapping 4 lines.
+- **Phase 0:** Environment report, docs, layout, FastAPI + React/TS/Vite/Tailwind shell, CI, start scripts (`c813a79`).
+- **Phase 1:** SQLAlchemy 2.0 (26 core tables + `auth_sessions`), Alembic migration `099366b5d696` with append-only `audit_log` triggers, task engine/leases/checkpoints/worker, approvals, external action ledger, scheduler, Argon2id auth/CSRF/rate-limit, encrypted backup/restore, `RedisCache` + `InMemoryCache` fallback (`ace4488`).
+- **Phase 2 Brains, Caching & Cost:**
+  - Model & provider config in `config/models.yaml` (verified official docs `2026-12-30`; unknown prices/context left `null` → `"unknown"`).
+  - `BrainGateway` (`backend/brains/gateway.py`): local Ollama first (`llama3.2:3b`), `OLLAMA_API_KEY` cloud backup, Gemini (OpenAI-compat, free tier marked `allows_personal_data: false`), OpenAI (`api_no_training`, paid limit `0.0` guarded), Mock adapter.
+  - `backend/brains/privacy.py`: hard-blocks `SECRET`, enforces `PERSONAL` data-class policy, reversible PII placeholder redaction/restoration.
+  - `backend/brains/budgets.py`: reservations, 80% warning switches to cheaper tier, 100% hard pause, `daily_paid_limit_usd=0` protection.
+  - `backend/brains/cache_policy.py`: deterministic 7-day response cache, DB-only for `PERSONAL` (never Redis/memory), real `hit_rate_pct` & `tokens_saved` stats.
+  - Resilience (D5): exponential backoff+jitter (3 attempts), 429 cooldowns, quota failover with compact handoff, 1-shot JSON repair, full `llm_calls` telemetry.
+  - API routes wired: `/api/brains`, `/api/brains/{provider_id}/toggle`, `/api/brains/budgets`, `/api/brains/cache/invalidate` (masked keys only).
+  - Verification: `ruff` (0 errors), `mypy` (0 issues / 54 files), `pytest` (22 passed), `pip-audit` (0 vulns), live local Ollama smoke test (`'READY'`, zero paid spend).
 
 ## Known Issues / Missing Environment Items
 - Redis not installed (optional in `local` single-process mode; required in `production` / multi-process).
 - Docker daemon stopped (needed in Phase 15).
-- `RedisCache` implementation was unit-checked for interface/startup rules, not yet tested against a live Redis server.
-- System RAM is 7.75 GB total and C: has ~23 GB free (keep local models small; `llama3.2:3b` is 2.0 GB).
+- `ollama_cloud`, `gemini`, and `openai` adapters are contract-tested against `httpx.MockTransport` (not called live in automated tests to protect quota/spend).
+- Anthropic adapter is marked `AWAITING_ADAPTER` (endpoint/key slot ready).
+- System RAM is 7.75 GB total and C: has ~23 GB free.
 
 ## Exact Next Step
-Start a **new session** for **Phase 2: Brains, caching and cost**:
-> Read `AGENTS.md` and `PROGRESS.md`, then sections E and D5 of `docs/MASTER_PROMPT.md`. Execute Phase 2 only.
+Start a **new session** for **Phase 3: Chief of Staff**:
+> Read `AGENTS.md` and `PROGRESS.md`, then sections F, E5, and J2 of `docs/MASTER_PROMPT.md`. Execute Phase 3 only.
 
-Phase 2 scope: `BrainGateway`, model registry, cost-aware routing (local Ollama `llama3.2:3b` first, `OLLAMA_API_KEY` backup, Gemini, OpenAI, mock), token budgets, response caching, `PERSONAL` data-class guardrails & redaction, and failover/checkpoint resume exit test.
+Phase 3 scope: Chief of Staff planner, plan validator (agents exist, no cycles, permissions, budget, approvals), YAML recipes in `recipes/`, agent contract (`manifest.yaml`, `prepare → execute → validate → summarise`), daily reports from real DB values, 2 small test-only agents, eval runner + ≥50 golden commands in `evals/` (EN/HI/Hinglish) meeting J2 thresholds.
 
 ## Commands to Run
 - Start backend + frontend: `.\start_novaos.ps1`

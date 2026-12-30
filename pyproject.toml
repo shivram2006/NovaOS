@@ -27,7 +27,7 @@ mypy_path = "."
 explicit_package_bases = true
 
 [[tool.mypy.overrides]]
-module = ["openpyxl.*", "reportlab.*"]
+module = ["openpyxl.*", "reportlab.*", "PIL.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

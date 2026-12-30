@@ -1,29 +1,28 @@
 # NOVAOS Progress
 
 ## Current Phase
-**Phase 13 — Email Management Agent (H8)** (**DONE** — exit test passed 2026-12-30)
+**Phase 14 — Media Studio and Reels** (**DONE** — exit test passed 2026-12-30)
 
 ## Completed / Verified Working
-- **Phases 0–12:** Scaffold (`c813a79`), Core engine (`ace4488`), BrainGateway (`8486ad7`), Chief of Staff (`504db07`), Dashboard/SSE (`0c8eccc`), Tools/Memory/Setup/`PLATFORM_ACCESS.md` (`475ca9b`), Freelance H1 (`13cf36d`), Social Media H2 (`4f998d4`), Deep Research H3 (`a32ead8`), Resume H4 (`7684cd1`), Private Jobs H5 (`3576477`), Govt Jobs H6 (`3f7f3bb`), Leads & CRM H7 (`db9ccb1`).
-- **Phase 13 Email Management (H8):**
-  - Plug-in `backend/agents/email/` (`manifest.yaml`, `types.py`, `adapters.py`, `engine.py`, `agent.py`).
-  - Gmail-first & Outlook official API adapters (`readonly`/`compose` scopes first, `send` only when needed; `AWAITING_CONFIGURATION` without credentials).
-  - Untrusted-mail defense (G2 injection blocking/neutralization), 10-category classifier, thread summaries, allowlisted-attachment reply drafts, follow-up auto-stop on reply/bounce/opt-out (persisting opt-outs to `suppression_list`), job-alert feed hook to H5 `JobListing`.
-  - Real kill-mid-send chaos worker (`tests/chaos/_email_send_worker.py`) proved `SENDING -> UNKNOWN` recovery blocks auto-retry and sends exactly once (`1` receipt).
-  - API (`backend/api/routes/email.py`): `/api/email/status`, `/api/email/triage`, `/api/email/drafts/request-approval`; status `agent_email_ready` (`v0.14.0`, `phase=13`).
-  - Golden commands expanded to **95** (+5 Phase 13 commands `em01`–`em05`), hitting **100%** across all J2 metrics (`failures: []`).
-  - Verification: `ruff` (0 errors), `mypy` (0 issues / 114 files), full `pytest` (**56 passed**).
+- **Phases 0–13:** Scaffold (`c813a79`), Core engine (`ace4488`), BrainGateway (`8486ad7`), Chief of Staff (`504db07`), Dashboard/SSE (`0c8eccc`), Tools/Memory/Setup/`PLATFORM_ACCESS.md` (`475ca9b`), Freelance H1 (`13cf36d`), Social Media H2 (`4f998d4`), Deep Research H3 (`a32ead8`), Resume H4 (`7684cd1`), Private Jobs H5 (`3576477`), Govt Jobs H6 (`3f7f3bb`), Leads & CRM H7 (`db9ccb1`), Email H8 (`60cd387`).
+- **Phase 14 Media Studio & Reels:**
+  - `backend/media/` (`types.py`, `tts.py`, `visuals.py`, `pipeline.py`) implementing the 11-stage checkpointed pipeline (`topic` → `export`) with `9:16` (default), `1:1`, and `16:9` formats.
+  - Code-rendered Pillow scene PNGs with safe margins & brand palette; interchangeable TTS (`PiperTTSAdapter`, built-in free offline `WindowsSapiTTSAdapter`, optional `CartesiaTTSAdapter` `AWAITING_CONFIGURATION`); royalty-free procedural CC0 ambient bed via FFmpeg.
+  - Real `ffprobe` + `ebur128` + `silencedetect` automated QA (all 8 checks passed on a real **45s `1080x1920` MP4**).
+  - Checkpoint resume proven: failed render resumes without regenerating `voiceover_raw.wav` (`mtime_ns` unchanged).
+  - API (`backend/api/routes/media.py`): `/api/media/status`, `/api/media/reels`; status `media_studio_ready` (`v0.15.0`, `phase=14`).
+  - Verification: `ruff` (0 errors), `mypy` (0 issues / 120 files), Phase 14 + health `pytest` (**10 passed**; Phases 0–13 **56 passed** untouched).
 
 ## Known Issues / Missing Environment Items
 - Phase 4/5 interactive Chrome click-through remains pending user clicking "Allow" on Chrome's remote debugging dialog.
-- External integration keys (`FREELANCER_API_TOKEN`, `UPWORK_ACCESS_TOKEN`, `BUFFER_ACCESS_TOKEN`, `WHATSAPP_ACCESS_TOKEN`, `GMAIL_CLIENT_ID`, `OUTLOOK_CLIENT_ID`, etc.) remain unset (`AWAITING_CONFIGURATION`).
-- Python `playwright` not yet installed in `.venv` (Chromium cached); Redis optional locally; Docker daemon stopped (Phase 15).
+- External integration keys (`FREELANCER_API_TOKEN`, `UPWORK_ACCESS_TOKEN`, `BUFFER_ACCESS_TOKEN`, `WHATSAPP_ACCESS_TOKEN`, `GMAIL_CLIENT_ID`, `OUTLOOK_CLIENT_ID`, `CARTESIA_API_KEY`, etc.) remain unset (`AWAITING_CONFIGURATION`).
+- Optional Piper `.onnx` voice model not downloaded yet (free offline Windows SAPI TTS active). Python `playwright` not yet installed in `.venv` (Chromium cached); Redis optional locally; Docker daemon stopped (needed for Phase 15).
 
 ## Exact Next Step
-Start a **new session** for **Phase 14: Media Studio and Reels**:
-> Read `AGENTS.md` and `PROGRESS.md`, then sections H2, E2, and D2 of `docs/MASTER_PROMPT.md`. Execute Phase 14 only.
+Start a **new session** for **Phase 15: Production Hardening** (final phase!):
+> Read `AGENTS.md` and `PROGRESS.md`, then sections J, G3, and C2 of `docs/MASTER_PROMPT.md`. Execute Phase 15 only.
 
-Phase 14 scope: checkpointed Media Studio pipeline (topic, script, scenes, visuals, voiceover, subtitles, assembly, licensed audio, render, inspection, export) using free local tools first (HTML/templates + FFmpeg 9:16/1:1/16:9, Piper TTS or safe fallback if voice model absent), automated QA checks (duration, resolution, aspect ratio, loudness, silence, audio sync, subtitle match, CTA), and exit test producing a verified 45-second 9:16 reel.
+Phase 15 scope: Docker Compose production profile (PostgreSQL + Redis + separate API/worker/scheduler), load test (dashboard <300ms p95 @ 10k tasks), full chaos & security suites, backup/restore drill (verified by restoring), accessibility check, final docs (`README.md`, `SETUP_GUIDE.md`, `API_SETUP_GUIDE.md`, `ARCHITECTURE.md`, `KNOWN_LIMITATIONS.md`), and final Part L multi-agent scenario verification.
 
 ## Commands to Run
 - Start backend + frontend: `.\start_novaos.ps1`

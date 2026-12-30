@@ -306,3 +306,23 @@
 - Verified `job_alert` emails feed directly into Phase 10's H5 `JobListing` model (`to_private_job_listings`).
 - Real OS subprocess worker (`tests/chaos/_email_send_worker.py`) killed mid-`SENDING` via `proc.kill()`; `recover_stuck_sending_actions()` moved action to `UNKNOWN`, automatic retry raised `UnknownActionRetryError`, operator resolved with receipt proof (`gmail-msg-once`), and send log verified **strictly 1 email** sent to `operator@novaos.local`.
 - Eval-driven fix: suppressed `resume_tailor` in `chief_of_staff.py` when `email_triage` matches `"resume attachment"` without tailor/customize/cover-letter/ATS intent.
+
+---
+
+## Phase 14 — Media Studio and Reels (2026-12-30)
+
+**Exit test:** One command produces a 45-second 9:16 reel using free tools, and it passes every check. — **PASSED**
+
+| Check | Command | Result |
+|---|---|---|
+| Backend lint | `.\.venv\Scripts\ruff.exe check backend tests evals` | PASS (All checks passed! — after fixing 4 `E501` lines + narrow `except`) |
+| Backend type check | `.\.venv\Scripts\mypy.exe backend evals` | PASS (Success: no issues found in 120 source files — added `PIL.*` override & stream annotations) |
+| Phase 14 & health tests (real FFmpeg + SAPI TTS) | `.\.venv\Scripts\python.exe -m pytest -v tests/integration/test_phase14_exit.py tests/unit/test_health.py` | PASS (**10 passed**, 1 non-blocking Starlette `httpx2` warning, 31.79s) |
+
+### Phase 14 Highlights (`tests/integration/test_phase14_exit.py`)
+- Built 11-stage checkpointed pipeline (`topic -> script -> scenes -> visuals -> voiceover -> subtitles -> assembly -> licensed_audio -> render -> inspection -> export`) in `backend/media/pipeline.py`.
+- Rendered a **real 45-second `1080x1920` (`9:16`) H.264/AAC MP4** using free local tools (`ffmpeg 9.0.2`, `ffprobe`, Pillow code-rendered frames with Arial fonts, Windows SAPI offline spoken voiceover, and FFmpeg procedural CC0 ambient bed).
+- All **8 automated QA checks passed**: `duration` (`45.0s ± 1.0s`), `resolution` (`1080x1920`), `aspect_ratio`, `loudness` (`ebur128`, `-24` to `-10 LUFS`), `silence` (`<3.0s`), `audio_sync` (`<=0.5s`), `subtitle_match` (SRT cues match script), and `cta`.
+- Proved **checkpoint resume across failed render**: simulated failure at `render` left `voiceover_raw.wav` intact; resuming skipped `voiceover` (identical `st_mtime_ns`), ran `render`/`inspection`/`export`, and passed QA at `1080x1080` (`1:1`).
+- `CartesiaTTSAdapter` (`docs checked 2026-12-30`) reports `AWAITING_CONFIGURATION` when `CARTESIA_API_KEY` is unset and passed mock contract test.
+- Added `/api/media/status`, `/api/media/reels` (`POST`/`GET`) in `backend/api/routes/media.py`.

@@ -45,10 +45,10 @@ def test_api_status_returns_real_config(tmp_path: object) -> None:
         data = resp.json()
         assert data["app"] == "NOVAOS"
         assert data["profile"] == "local"
-        assert data["phase"] == 13
+        assert data["phase"] == 14
         assert data["timezone"] == "Asia/Kolkata"
         assert data["paid_limit_usd"] == 0.0
-        assert data["status"] == "agent_email_ready"
+        assert data["status"] == "media_studio_ready"
 
 
 def test_local_profile_rejects_public_host() -> None:

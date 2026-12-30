@@ -1,0 +1,30 @@
+id: govt_jobs
+version: "1.0"
+description: "Check official government job notices and compute eligibility with code."
+keywords_any:
+  - government job
+  - govt job
+  - sarkari
+  - ssc
+  - upsc
+  - rpsc
+  - rssb
+  - isro
+  - drdo
+  - barc
+  - csir
+  - icar
+  - सरकारी नौकरी
+  - सरकारी जॉब
+  - भर्ती
+tasks:
+  - key: t1
+    agent: govt_jobs
+    description: "Check official board notices by hash, extract fields, and calculate eligibility"
+    depends_on: []
+    priority: 1
+    inputs: {}
+    success_criteria: ["Eligibility computed in code (ELIGIBLE/NOT_ELIGIBLE/NEEDS_CHECK) with PDF page refs"]
+    data_class: PERSONAL
+    needs_approval: false
+    max_model_calls: 3

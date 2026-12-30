@@ -1,0 +1,38 @@
+id: private_jobs
+version: "1.0"
+description: "Find private/remote jobs, deduplicate, flag scams, and prepare tailored package."
+keywords_any:
+  - remote job
+  - remote jobs
+  - python job
+  - python jobs
+  - django job
+  - react job
+  - software engineer job
+  - naukri
+  - indeed
+  - wellfound
+  - work from home
+  - जॉब
+  - नौकरी
+tasks:
+  - key: t1
+    agent: private_jobs
+    description: "Collect allowed job listings, deduplicate, flag scams, and rank matches"
+    depends_on: []
+    priority: 1
+    inputs: {}
+    success_criteria: ["Ranked list with match reasons and scam flags"]
+    data_class: PUBLIC
+    needs_approval: false
+    max_model_calls: 4
+  - key: t2
+    agent: resume
+    description: "Prepare tailored resume version strictly from master profile"
+    depends_on: ["t1"]
+    priority: 2
+    inputs: {}
+    success_criteria: ["Validated ATS resume with zero unsupported facts"]
+    data_class: PERSONAL
+    needs_approval: false
+    max_model_calls: 3

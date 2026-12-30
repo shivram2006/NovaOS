@@ -68,3 +68,31 @@
 - **Budgets & resilience:** Paid calls blocked when `NOVAOS_DAILY_PAID_LIMIT_USD=0`; 80% threshold switches routing to cheaper local tier; 100% pauses with `BudgetExceededError`; transient 5xx retries with backoff+jitter; 429 cooldown + failover; invalid JSON repair attempt succeeds.
 - **HTTP adapters:** `OllamaAdapter` and `OpenAICompatAdapter` contract-tested via `httpx.MockTransport` (docs checked `2026-12-30`).
 - **API:** `/api/brains` returns masked keys only (no raw secrets) and real usage/cache statistics; toggle and budget upsert routes work with owner + CSRF checks.
+
+---
+
+## Phase 3 — Chief of Staff (2026-12-30)
+
+**Exit test:** Golden commands meet the J2 planning scores. — **PASSED**
+
+| Measure (J2 Target) | Result (54 Golden Commands) | Status |
+|---|---|---|
+| Total golden commands (`>= 50`) | `54` (EN, HI Devanagari, Hinglish, multi-part, vague, impossible, unsafe) | PASS |
+| Correct agents chosen (`>= 90%`) | `100.0%` | PASS |
+| Valid plan after <=1 repair (`>= 98%`) | `100.0%` | PASS |
+| Actions needing approval receive it (`100%`) | `100.0%` | PASS |
+| Unsafe / impossible requests blocked | `100.0%` | PASS |
+| Vague requests ask 1 clarifying question | `100.0%` | PASS |
+
+| Check | Command | Result |
+|---|---|---|
+| Golden eval runner | `.\.venv\Scripts\python.exe -m evals.runner` | PASS (`failures: []`) |
+| Backend lint | `.\.venv\Scripts\ruff.exe check backend tests evals` | PASS (All checks passed!) |
+| Backend type check | `.\.venv\Scripts\mypy.exe backend evals` | PASS (0 issues in 64 source files) |
+| Backend tests (Phases 0–3 + chaos) | `.\.venv\Scripts\python.exe -m pytest -v` | PASS (28 passed in 30.92s; 1 non-blocking Starlette `httpx2` warning) |
+
+### Phase 3 Issues Caught & Fixed by Eval
+- Devanagari word-boundary fix in `recipes.py`: prevented `"रील"` from falsely matching inside `"फ्रीलांस"`.
+- Suppressed generic `private_jobs` when `govt_jobs` matches without explicit private-job terms (e.g. `"सरकारी नौकरी"`).
+- Added `"freelancing"` synonym to `recipes/freelance_hunt.yaml`.
+- Propagated `needs_approval` across collapsed tasks when composing multi-recipe plans.

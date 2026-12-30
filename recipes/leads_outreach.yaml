@@ -1,0 +1,25 @@
+id: leads_outreach
+version: "1.0"
+description: "Import/clean business leads and draft compliant personal outreach."
+keywords_any:
+  - lead
+  - leads
+  - crm
+  - outreach
+  - clients
+  - local business
+  - whatsapp
+  - लीड
+  - लीड्स
+  - क्लाइंट
+tasks:
+  - key: t1
+    agent: leads
+    description: "Deduplicate, qualify leads with public evidence, and draft personal outreach"
+    depends_on: []
+    priority: 2
+    inputs: {}
+    success_criteria: ["Max 10 reviewed first-contact drafts with opt-out and suppression check"]
+    data_class: PERSONAL
+    needs_approval: true
+    max_model_calls: 5

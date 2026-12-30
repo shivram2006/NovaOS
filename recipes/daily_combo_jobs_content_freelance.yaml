@@ -1,0 +1,49 @@
+id: daily_combo_jobs_content_freelance
+version: "1.0"
+description: "Combined command: remote jobs, tailored resume, brand social posts, and freelance proposals."
+match_all_groups:
+  - ["job", "jobs", "नौकरी", "जॉब"]
+  - ["resume", "cv", "रिज्यूमे"]
+  - ["post", "posts", "codesarthi", "codingnovas", "पोस्ट"]
+  - ["freelance", "proposal", "proposals", "फ्रीलांस", "प्रपोजल"]
+tasks:
+  - key: t1
+    agent: private_jobs
+    description: "Find and rank matching remote Python jobs"
+    depends_on: []
+    priority: 1
+    inputs: {}
+    success_criteria: ["Clean ranked list with duplicates removed and scams flagged"]
+    data_class: PUBLIC
+    needs_approval: false
+    max_model_calls: 4
+  - key: t2
+    agent: resume
+    description: "Customize ATS resume strictly from master profile for top job matches"
+    depends_on: ["t1"]
+    priority: 2
+    inputs: {}
+    success_criteria: ["Zero unsupported facts versus master profile"]
+    data_class: PERSONAL
+    needs_approval: false
+    max_model_calls: 3
+  - key: t3
+    agent: social_media
+    description: "Create 2 brand-checked draft posts for CodeSarthi"
+    depends_on: []
+    priority: 2
+    inputs: {}
+    success_criteria: ["2 finished draft posts ready for approval"]
+    data_class: INTERNAL
+    needs_approval: true
+    max_model_calls: 4
+  - key: t4
+    agent: freelance
+    description: "Find top freelance projects and draft proposals"
+    depends_on: []
+    priority: 1
+    inputs: {}
+    success_criteria: ["5 ranked matches and tailored proposals awaiting approval"]
+    data_class: INTERNAL
+    needs_approval: true
+    max_model_calls: 5

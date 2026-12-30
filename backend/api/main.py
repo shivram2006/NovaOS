@@ -17,6 +17,7 @@ from backend.actions.ledger import recover_stuck_sending_actions
 from backend.api.routes.approvals import router as approvals_router
 from backend.api.routes.auth import router as auth_router
 from backend.api.routes.brains import router as brains_router
+from backend.api.routes.chief import router as chief_router
 from backend.api.routes.core import router as core_router
 from backend.api.routes.tasks import router as tasks_router
 from backend.brains.registry import sync_registry_to_db
@@ -51,7 +52,7 @@ class StatusResponse(BaseModel):
     timezone: str
     paid_limit_usd: float
     cache_backend: str
-    status: Literal["core_engine", "brains_ready"]
+    status: Literal["core_engine", "brains_ready", "chief_ready"]
     timestamp_utc: str
 
 
@@ -151,7 +152,7 @@ def create_app(settings: Settings | None = None, *, auto_migrate: bool = True) -
             timezone=cfg.timezone,
             paid_limit_usd=cfg.daily_paid_limit_usd,
             cache_backend=cache.backend_name,
-            status="brains_ready",
+            status="chief_ready",
             timestamp_utc=_now_utc_iso(),
         )
 
@@ -159,6 +160,7 @@ def create_app(settings: Settings | None = None, *, auto_migrate: bool = True) -
     app.include_router(tasks_router)
     app.include_router(approvals_router)
     app.include_router(brains_router)
+    app.include_router(chief_router)
     app.include_router(core_router)
 
     return app

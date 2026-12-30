@@ -1,0 +1,23 @@
+id: deep_research
+version: "1.0"
+description: "Multi-source deep research brief with citations."
+keywords_any:
+  - research
+  - compare
+  - market analysis
+  - report with sources
+  - citations
+  - रिसर्च
+  - अध्ययन
+  - तुलना
+tasks:
+  - key: t1
+    agent: research
+    description: "Plan questions, gather primary sources, and draft cited report"
+    depends_on: []
+    priority: 2
+    inputs: {}
+    success_criteria: ["Report links key claims to verified URLs and lists contradictions/gaps"]
+    data_class: PUBLIC
+    needs_approval: false
+    max_model_calls: 6

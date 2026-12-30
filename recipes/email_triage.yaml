@@ -1,0 +1,24 @@
+id: email_triage
+version: "1.0"
+description: "Classify incoming email safely as untrusted data and draft replies."
+keywords_any:
+  - email
+  - emails
+  - gmail
+  - outlook
+  - inbox
+  - mail
+  - ईमेल
+  - मेल
+  - इनबॉक्स
+tasks:
+  - key: t1
+    agent: email
+    description: "Classify threads safely as untrusted data and prepare draft replies"
+    depends_on: []
+    priority: 2
+    inputs: {}
+    success_criteria: ["Summaries and draft replies ready; zero emails sent without approval"]
+    data_class: PERSONAL
+    needs_approval: true
+    max_model_calls: 4

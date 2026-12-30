@@ -1,0 +1,22 @@
+id: resume_tailor
+version: "1.0"
+description: "Tailor ATS resume and cover letter strictly from the master profile."
+keywords_any:
+  - resume
+  - cv
+  - cover letter
+  - ats
+  - रिज्यूमे
+  - सीवी
+  - बायोडाटा
+tasks:
+  - key: t1
+    agent: resume
+    description: "Extract job keywords, match real skills, and build validated resume/cover letter"
+    depends_on: []
+    priority: 1
+    inputs: {}
+    success_criteria: ["Zero unsupported facts versus master profile; honest skill gaps listed"]
+    data_class: PERSONAL
+    needs_approval: false
+    max_model_calls: 4

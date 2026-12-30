@@ -1,0 +1,29 @@
+name: draft_helper
+version: "0.1.0"
+purpose: "Test-only Phase 3 agent that builds a structured draft from an upstream artifact."
+capabilities:
+  - draft
+  - formatting
+input_schema:
+  type: object
+  properties:
+    topic:
+      type: string
+  required: ["topic"]
+output_schema:
+  type: object
+  properties:
+    title:
+      type: string
+    body:
+      type: string
+tools: []
+permissions:
+  - READ
+  - WRITE
+data_classes:
+  - PUBLIC
+  - INTERNAL
+default_budget_tokens: 2000
+default_max_model_calls: 0
+test_only: true

@@ -1,0 +1,36 @@
+id: freelance_hunt
+version: "1.0"
+description: "Find and rank freelance projects and draft proposals."
+keywords_any:
+  - freelance
+  - freelancing
+  - proposal
+  - proposals
+  - bid
+  - upwork
+  - fiverr
+  - freelancer.com
+  - project proposal
+  - फ्रीलांस
+  - प्रपोजल
+tasks:
+  - key: t1
+    agent: freelance
+    description: "Find and rank matching freelance projects from allowed sources"
+    depends_on: []
+    priority: 1
+    inputs: {}
+    success_criteria: ["Ranked projects each with URL, budget, scam check, and match score"]
+    data_class: PUBLIC
+    needs_approval: false
+    max_model_calls: 4
+  - key: t2
+    agent: freelance
+    description: "Draft specific proposals for top matches (await operator approval before bid)"
+    depends_on: ["t1"]
+    priority: 2
+    inputs: {}
+    success_criteria: ["Tailored proposals with approach, proof, timeline, price, and one question"]
+    data_class: INTERNAL
+    needs_approval: true
+    max_model_calls: 4

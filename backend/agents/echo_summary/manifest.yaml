@@ -1,0 +1,28 @@
+name: echo_summary
+version: "0.1.0"
+purpose: "Test-only Phase 3 agent that extracts word counts and a concise summary from text."
+capabilities:
+  - summarize
+  - text_analysis
+input_schema:
+  type: object
+  properties:
+    text:
+      type: string
+  required: ["text"]
+output_schema:
+  type: object
+  properties:
+    word_count:
+      type: integer
+    summary:
+      type: string
+tools: []
+permissions:
+  - READ
+data_classes:
+  - PUBLIC
+  - INTERNAL
+default_budget_tokens: 1000
+default_max_model_calls: 0
+test_only: true

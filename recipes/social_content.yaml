@@ -1,0 +1,37 @@
+id: social_content
+version: "1.0"
+description: "Create social media posts, carousels, and content calendar drafts."
+keywords_any:
+  - instagram
+  - social media
+  - post
+  - posts
+  - carousel
+  - reel
+  - codesarthi
+  - codingnovas
+  - content calendar
+  - पोस्ट
+  - रील
+  - कैलेंडर
+tasks:
+  - key: t1
+    agent: social_media
+    description: "Research topics and draft content calendar items and captions"
+    depends_on: []
+    priority: 2
+    inputs: {}
+    success_criteria: ["Drafted posts/calendar checked against brand rules and margins"]
+    data_class: PUBLIC
+    needs_approval: false
+    max_model_calls: 4
+  - key: t2
+    agent: social_media
+    description: "Prepare finalized posts for operator approval before Buffer scheduling"
+    depends_on: ["t1"]
+    priority: 3
+    inputs: {}
+    success_criteria: ["Rendered post artifacts ready for approval"]
+    data_class: INTERNAL
+    needs_approval: true
+    max_model_calls: 2

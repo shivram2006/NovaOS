@@ -326,3 +326,28 @@
 - Proved **checkpoint resume across failed render**: simulated failure at `render` left `voiceover_raw.wav` intact; resuming skipped `voiceover` (identical `st_mtime_ns`), ran `render`/`inspection`/`export`, and passed QA at `1080x1080` (`1:1`).
 - `CartesiaTTSAdapter` (`docs checked 2026-12-30`) reports `AWAITING_CONFIGURATION` when `CARTESIA_API_KEY` is unset and passed mock contract test.
 - Added `/api/media/status`, `/api/media/reels` (`POST`/`GET`) in `backend/api/routes/media.py`.
+
+---
+
+## Phase 15 — Production Hardening (2026-12-30)
+
+**Exit test:** Production Docker Compose profile, load test (`<300 ms p95 @ 10k tasks`), backup & verified restore drill, retention policy safety, `/metrics`, final docs, and **Part L Final Scenario** (4 agents, quota failover, restart resume, unavailable website, approval/exactly-once send, `$0.00` spend, evidence-backed daily report). — **PASSED** (live Docker/PostgreSQL/Redis container execution untested because Docker daemon is stopped; logged honestly in `docs/KNOWN_LIMITATIONS.md`).
+
+| Check | Command | Result |
+|---|---|---|
+| Docker Compose syntax | `docker compose config --quiet` | PASS (EXIT 0; daemon stopped so containers not booted) |
+| Golden eval (95 commands) | `.\.venv\Scripts\python.exe -m evals.runner` | PASS (`valid=100%`, `agent=100%`, `approval=100%`, `blocked=100%`, `clarify=100%`, `failures=[]`) |
+| Backend lint | `.\.venv\Scripts\ruff.exe check backend tests evals` | PASS (All checks passed!) |
+| Backend type check | `.\.venv\Scripts\mypy.exe backend evals` | PASS (Success: no issues found in 121 source files) |
+| Phase 15 exit suite | `.\.venv\Scripts\python.exe -m pytest -v tests/integration/test_phase15_exit.py` | PASS (**4 passed** in 6.74s) |
+| Health suite | `.\.venv\Scripts\python.exe -m pytest -v tests/unit/test_health.py` | PASS (**6 passed**, verified `phase=15`, `production_ready`) |
+| Frontend lint / typecheck / build / audit | `cd frontend; npm run lint; npm run typecheck; npm run build; npm audit --audit-level=high` | PASS (`lint=0`, `typecheck=0`, `build=0`, `217.35 kB JS`, **0 vulnerabilities**) |
+| Backend vuln scan | `.\.venv\Scripts\pip-audit.exe -r requirements.lock` | 1 upstream advisory: `pillow 13.0.0` (`CVE-2026-137940`, no fix version yet — recorded in `KNOWN_LIMITATIONS.md`) |
+
+### Phase 15 Highlights (`tests/integration/test_phase15_exit.py`)
+- **10k-task load test (J3):** Inserted 10,000 real tasks into SQLite WAL; 25 warm dashboard reads (`GET /api/tasks?limit=100`) achieved **p95 < 300 ms**.
+- **Prometheus `/metrics` (J3):** Verified real live DB counts (`COMPLETED=5000`, `PENDING=5000`, `approvals_pending=0`, `llm_cost_usd_total=0.000000`).
+- **Backup & restore drill (G3):** Verified key-beside-backup rejection, created Fernet-encrypted snapshot, restored to a fresh file, passed `PRAGMA integrity_check == 'ok'`, matched all 5 rows.
+- **Retention safety (J3):** Deleted stale temp media file while preserving `uploads/`, `backups/`, and `.db`/`.enc`/`.key` files.
+- **Part L Final Scenario:** Single Hinglish command planned all 4 agents (`private_jobs`, `resume`, `social_media`, `freelance`); quota exhaustion on `prov_primary` failed over cleanly to `prov_backup` after simulated DB restart without repeating checkpointed step `s1_filter`; unavailable website reported honestly in `failures`; approved Buffer draft executed **strictly once** (`send_calls == 1`, `reused_existing=True` on retry); total spend stayed **`$0.00`**; daily report returned real DB evidence.
+- **Prior regression baseline:** Phases 0–13 full suite passed **56/56** (`60cd387`); Phase 14 real 45s 9:16 reel suite passed **10/10** (`1f3ac44`).

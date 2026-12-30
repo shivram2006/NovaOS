@@ -1,3 +1,114 @@
-# Docker Compose for NOVAOS production profile (implemented in Phase 15).
+# NOVAOS Production Profile (Part C2)
 # Local development does NOT require Docker; use start_novaos.ps1 / .bat / .sh.
-services: {}
+# Usage: copy .env.example to .env, set strong secrets, then `docker compose up -d --build`.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-novaos}
+      POSTGRES_USER: ${POSTGRES_USER:-novaos}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-novaos} -d ${POSTGRES_DB:-novaos}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NOVAOS_PROFILE: production
+      NOVAOS_HOST: "0.0.0.0"
+      NOVAOS_PORT: "8000"
+      NOVAOS_WORKER_PROCESSES: "1"
+      NOVAOS_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-novaos}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-novaos}
+      NOVAOS_REDIS_URL: redis://redis:6379/0
+      NOVAOS_COOKIE_SECURE: "true"
+    volumes:
+      - storage_data:/app/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    expose:
+      - "8000"
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    command: ["python", "-m", "backend.orchestration.worker"]
+    env_file:
+      - .env
+    environment:
+      NOVAOS_PROFILE: production
+      NOVAOS_WORKER_PROCESSES: "2"
+      NOVAOS_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-novaos}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-novaos}
+      NOVAOS_REDIS_URL: redis://redis:6379/0
+    volumes:
+      - storage_data:/app/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    command: ["python", "-m", "backend.orchestration.scheduler"]
+    env_file:
+      - .env
+    environment:
+      NOVAOS_PROFILE: production
+      NOVAOS_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-novaos}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-novaos}
+      NOVAOS_REDIS_URL: redis://redis:6379/0
+    volumes:
+      - storage_data:/app/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  storage_data:
+  caddy_data:
+  caddy_config:

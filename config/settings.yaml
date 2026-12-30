@@ -3,7 +3,7 @@
 
 app:
   name: NOVAOS
-  version: "0.15.0"
+  version: "1.0.0"
   profile: local
   timezone: Asia/Kolkata
 

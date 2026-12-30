@@ -10,8 +10,9 @@ from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel
-from sqlalchemy import text
+from sqlalchemy import func, select, text
 
 from backend.actions.ledger import recover_stuck_sending_actions
 from backend.api.routes.approvals import router as approvals_router
@@ -36,6 +37,7 @@ from backend.cache.manager import build_cache
 from backend.core.config import Settings, get_settings
 from backend.core.logging import configure_logging, request_id_var
 from backend.database.migrate import run_migrations
+from backend.database.models import Approval, ExternalAction, LLMCall, Task
 from backend.database.session import Database
 from backend.orchestration.scheduler import seed_default_schedules
 from backend.orchestration.task_engine import recover_expired_leases
@@ -78,6 +80,7 @@ class StatusResponse(BaseModel):
         "agent_leads_ready",
         "agent_email_ready",
         "media_studio_ready",
+        "production_ready",
     ]
     timestamp_utc: str
 
@@ -168,6 +171,56 @@ def create_app(settings: Settings | None = None, *, auto_migrate: bool = True) -
             timestamp_utc=_now_utc_iso(),
         )
 
+    @app.get("/metrics", response_class=PlainTextResponse, tags=["health"])
+    async def metrics() -> PlainTextResponse:
+        lines: list[str] = [
+            "# HELP novaos_tasks_total Total tasks by status",
+            "# TYPE novaos_tasks_total gauge",
+        ]
+        with db.session() as session:
+            task_counts = session.execute(
+                select(Task.status, func.count(Task.id)).group_by(Task.status)
+            ).all()
+            for status_name, count in sorted(task_counts):
+                lines.append(f'novaos_tasks_total{{status="{status_name}"}} {count}')
+
+            pending_approvals = (
+                session.scalar(
+                    select(func.count(Approval.id)).where(Approval.status == "PENDING")
+                )
+                or 0
+            )
+            lines.extend(
+                [
+                    "# HELP novaos_approvals_pending Pending approvals count",
+                    "# TYPE novaos_approvals_pending gauge",
+                    f"novaos_approvals_pending {pending_approvals}",
+                    "# HELP novaos_external_actions_total External actions by status",
+                    "# TYPE novaos_external_actions_total gauge",
+                ]
+            )
+            action_counts = session.execute(
+                select(ExternalAction.status, func.count(ExternalAction.id)).group_by(
+                    ExternalAction.status
+                )
+            ).all()
+            for act_status, count in sorted(action_counts):
+                lines.append(f'novaos_external_actions_total{{status="{act_status}"}} {count}')
+
+            llm_total = session.scalar(select(func.count(LLMCall.id))) or 0
+            llm_cost = float(session.scalar(select(func.sum(LLMCall.cost_usd))) or 0.0)
+            lines.extend(
+                [
+                    "# HELP novaos_llm_calls_total Total recorded LLM calls",
+                    "# TYPE novaos_llm_calls_total counter",
+                    f"novaos_llm_calls_total {llm_total}",
+                    "# HELP novaos_llm_cost_usd_total Total recorded LLM spend USD",
+                    "# TYPE novaos_llm_cost_usd_total counter",
+                    f"novaos_llm_cost_usd_total {llm_cost:.6f}",
+                ]
+            )
+        return PlainTextResponse("\n".join(lines) + "\n", media_type="text/plain; version=0.0.4")
+
     @app.get("/api/status", response_model=StatusResponse, tags=["system"])
     async def api_status() -> StatusResponse:
         return StatusResponse(
@@ -178,7 +231,7 @@ def create_app(settings: Settings | None = None, *, auto_migrate: bool = True) -
             timezone=cfg.timezone,
             paid_limit_usd=cfg.daily_paid_limit_usd,
             cache_backend=cache.backend_name,
-            status="media_studio_ready",
+            status="production_ready",
             timestamp_utc=_now_utc_iso(),
         )
 

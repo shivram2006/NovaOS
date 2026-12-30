@@ -1,0 +1,5 @@
+# Replace example.com with your domain for automatic HTTPS in production (Part C2).
+{$NOVAOS_DOMAIN:localhost} {
+	encode gzip
+	reverse_proxy api:8000
+}

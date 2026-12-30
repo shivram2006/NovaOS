@@ -2,18 +2,18 @@
 
 Local-first autonomous multi-brain AI workforce for one operator (default timezone `Asia/Kolkata`, zero mandatory subscriptions, paid spend defaults to `$0.00`).
 
-> **Status:** All build phases (**0–15**) implemented. See [PROGRESS.md](PROGRESS.md), [docs/TEST_REPORT.md](docs/TEST_REPORT.md), and [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) for exact verified vs pending items.
+> **Status:** All build phases (**0–16**) implemented — including the **3D Holographic Agent Screen**, **local no-login mode** (with strict loopback `Host`/`Origin`/`Referer` guard), and **Hinglish Voice Engine**. See [PROGRESS.md](PROGRESS.md), [docs/TEST_REPORT.md](docs/TEST_REPORT.md), and [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) for exact verified vs pending items.
 
-## Quick Start (`local` profile — no Docker required)
+## Quick Start (`local` profile — no Docker, no login required)
 
 ### Windows (PowerShell)
 ```powershell
-.\start_novaos.ps1
+.\start_novaos.ps1 -Port 2004
 ```
-Or use `start_novaos.bat` (Windows CMD) / `./start_novaos.sh` (Linux/macOS/Git Bash).
+Opens the **3D Agent Core** directly in a full app window (with no login on `127.0.0.1`). Default port is `5173` if `-Port` is omitted. Or use `start_novaos.bat` / `./start_novaos.sh`.
 
-- **Backend API:** `http://127.0.0.1:8000` (`/health/live`, `/health/ready`, `/metrics`, `/api/status`)
-- **Dashboard UI:** `http://127.0.0.1:5173`
+- **3D Agent Core UI:** `http://127.0.0.1:2004` (or `5173`)
+- **Backend API:** `http://127.0.0.1:8000` (`/health/live`, `/health/ready`, `/metrics`, `/api/status`, `/api/voice/status`)
 
 ## Nine Plug-in Specialist Agents
 | # | Agent | Folder | Purpose |

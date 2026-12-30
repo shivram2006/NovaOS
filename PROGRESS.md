@@ -1,28 +1,29 @@
 # NOVAOS Progress
 
 ## Current Phase
-**Phase 16 — 3D Agent Screen, Voice & No Local Login** (**Parts 1–3 DONE**, starting Part 4)
+**Phase 16 — 3D Agent Screen, Voice & No Local Login** (**ALL PARTS 1–4 COMPLETE** — 2026-12-30)
 
 ## Phase 16 Baseline (2026-12-30)
 - Live app verified at `http://127.0.0.1:2004` (`v1.0.0`, `phase=15`, `production_ready`).
-- Baseline `pytest -q`: **64 passed**, 1 non-blocking Starlette `httpx2` warning (89s).
+- Baseline `pytest -q`: **64 passed** (89s). Post-Phase 16 full `pytest -q`: **72 passed** (84s).
 
 ## Completed / Verified Working
 - **Phases 0–15:** All complete (`c813a79` → `437b3f8`).
-- **Phase 16 Part 1 (`11a640a`):** Local no-login mode (`auth_required=False`), strict loopback `Host`/`Origin`/`Referer` middleware (`403` on non-local), `start_novaos.ps1` `-Port` + app-window launch.
-- **Phase 16 Part 2 (`181c7bc`):** Single-canvas 3D holographic agent screen (Three.js + React Three Fiber, 9 named spheres matching reference aesthetic, real SSE states, slim live tasks panel, agent inspector panel, 2D fallback, low-power GPU & quality controls).
-- **Phase 16 Part 3 — Voice Input & Hinglish TTS:**
-  - Backend `backend/media/voice.py` (`VoiceProvider` protocol, verified Piper MIT + Kokoro Apache-2.0 docs checked `2026-12-30`, Windows SAPI fallback, custom TTS endpoint, Roman-to-Devanagari conversion keeping English/tech words, secret redaction, 2-sentence cap, strict approval/send/bid/pay/delete blocker) + API `backend/api/routes/voice.py`.
-  - Frontend `frontend/src/voice/` (`hinglish.ts`, `wakeWord.ts`, `voiceQueue.ts`, `useNovaVoice.ts`) + `VoiceSettingsModal.tsx`: all 4 inputs (mic, `"Hey Nova"` wake phrase, typing, clicked-agent voice), Web Audio API real mic level meter (no audio saved/sent while waiting), echo suppression, priority single-speaker queue, interrupt (`Esc`/Stop/`"Nova, stop"`), per-agent voice/speed/pitch/test modal labeling `[Online]` browser voices.
-  - Verified: `ruff` (0), `mypy` (0 / 123 files), `pytest` (8/8), frontend `eslint` (0), `tsc` (0), `vite build` clean.
+- **Phase 16 Part 1 (`11a640a`):** Local no-login mode (`auth_required=False`), strict loopback `Host`/`Origin`/`Referer` guard (`403`), `start_novaos.ps1` `-Port` + app-window launch.
+- **Phase 16 Part 2 (`181c7bc`):** Single-canvas 3D holographic agent screen (Three.js + React Three Fiber, 9 named geodesic spheres, tilted amber/accent orbit rings, radial voice-wave ring, unique inner cores, NOVA → agent beams, real SSE states, slim live tasks panel, agent inspector with click-only approvals, quality selector + auto-drop, 2D WebGL fallback).
+- **Phase 16 Part 3 (`6886bed`):** `VoiceProvider` (`piper`, `kokoro`, `windows_sapi`, `custom_tts`), Roman-caption / Devanagari-TTS Hinglish engine, `"Hey Nova"` wake parser, real mic-level meter, echo suppression, priority queue, interrupt (`Esc`/Stop/`"Nova, stop"`), per-agent voice modal labeling `[Online]` voices, strict voice approval blocker.
+- **Phase 16 Part 4 (live checks passed on `http://127.0.0.1:2004`):**
+  - No login `/api/tasks` → `200`; `Host: evil.example.com` & `Origin: https://evil.example.com` → `403`.
+  - Hinglish plan `"mere liye 3 Python freelance projects dhundo aur ek Instagram post ka draft banao"` → `freelance,social_media` (`valid=True`).
+  - Voice `"approve"` → `allowed: false`.
+  - Full regression `pytest -q`: **72 passed**, 1 non-blocking Starlette `httpx2` warning (84s).
 
-## Known Issues / Missing Environment Items
-- Docker daemon stopped; live Chrome debug dialog approval pending; Python `playwright` not in `.venv` (Chromium cached).
-- `pip-audit`: `pillow 13.0.0` (`CVE-2026-137940`, no fix version yet).
-- Piper `.onnx` Hindi model & optional Kokoro not downloaded yet (OS/browser voices active). Specialist keys remain `AWAITING_CONFIGURATION`.
+## Known Issues / Pending Hardware Checks
+- Physical mic/speaker tests (20-try wake-word accuracy, speech-to-response timing, audible 9-voice test) and Chrome screenshots in `docs/ui/` + live FPS readout require operator browser/mic (logged honestly in `docs/KNOWN_LIMITATIONS.md`).
+- Docker daemon stopped; `pillow 13.0.0` `CVE-2026-137940` awaits upstream fix; Piper `hi_IN` `.onnx` model & optional Kokoro not downloaded yet; specialist third-party keys remain `AWAITING_CONFIGURATION`.
 
 ## Exact Next Step
-Complete **Phase 16 Part 4** (restart live stack on `http://127.0.0.1:2004`, run end-to-end checks 1–9, full `pytest` regression suite, honest metrics/limitations report, update `README.md`, `docs/KNOWN_LIMITATIONS.md`, and `PROGRESS.md`).
+Open **http://127.0.0.1:2004** in your browser to see the live **3D NOVAOS Agent Core**, test the voice settings modal & real FPS badge, and click through any sphere!
 
 ## Commands to Run
 - Start backend + frontend: `.\start_novaos.ps1`

@@ -12,6 +12,14 @@ export function NavIcon({ id, className = "h-4 w-4" }: { id: PageId; className?:
     "aria-hidden": true,
   };
   switch (id) {
+    case "core":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="4" />
+          <ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-25 12 12)" />
+          <ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(25 12 12)" />
+        </svg>
+      );
     case "overview":
       return (
         <svg {...common}>

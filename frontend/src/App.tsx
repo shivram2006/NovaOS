@@ -11,6 +11,7 @@ import { CommandCentrePage } from "./pages/CommandCentrePage";
 import { ContentCalendarPage } from "./pages/ContentCalendarPage";
 import { LogsPage } from "./pages/LogsPage";
 import { MemoryPage } from "./pages/MemoryPage";
+import { NovaCorePage } from "./pages/NovaCorePage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { ResearchLibraryPage } from "./pages/ResearchLibraryPage";
 import { ResumeManagerPage } from "./pages/ResumeManagerPage";
@@ -20,6 +21,7 @@ import { TasksPage } from "./pages/TasksPage";
 import type { PageId, Principal, SystemStatus } from "./types";
 
 const NAV_ITEMS: { id: PageId; label: string }[] = [
+  { id: "core", label: "3D Core (Home)" },
   { id: "overview", label: "Overview" },
   { id: "command", label: "Command Centre" },
   { id: "tasks", label: "Tasks" },
@@ -38,7 +40,7 @@ const NAV_ITEMS: { id: PageId; label: string }[] = [
 
 export default function App() {
   const [dark, setDark] = useState(() => localStorage.getItem("novaos_theme") !== "light");
-  const [page, setPage] = useState<PageId>("overview");
+  const [page, setPage] = useState<PageId>("core");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [status, setStatus] = useState<SystemStatus | null>(null);
   const [principal, setPrincipal] = useState<Principal | null>(null);
@@ -91,7 +93,7 @@ export default function App() {
 
   if (booting) {
     return (
-      <main className="min-h-screen flex items-center justify-center text-sm text-slate-500">
+      <main className="min-h-screen flex items-center justify-center bg-[#02060f] text-sm text-cyan-300 font-mono">
         Loading NOVAOS…
       </main>
     );
@@ -105,6 +107,16 @@ export default function App() {
           setNeedsSetup(false);
           setPrincipal(p);
         }}
+      />
+    );
+  }
+
+  if (page === "core") {
+    return (
+      <NovaCorePage
+        connected={sse.connected}
+        liveEvents={sse.events}
+        onNavigate={setPage}
       />
     );
   }

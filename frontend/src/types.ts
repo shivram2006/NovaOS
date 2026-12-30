@@ -290,6 +290,7 @@ export interface ResearchArtifactItem {
 }
 
 export type PageId =
+  | "core"
   | "overview"
   | "command"
   | "tasks"

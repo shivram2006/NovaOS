@@ -12,6 +12,7 @@ import type {
   PlanResponse,
   Principal,
   RecipeSummary,
+  ResearchArtifactItem,
   SetupProfileResponse,
   SystemStatus,
   TaskDetail,
@@ -191,4 +192,6 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ brand, post_count: 2 }),
     }),
+
+  researchLibrary: () => request<ResearchArtifactItem[]>("/api/research/library"),
 };

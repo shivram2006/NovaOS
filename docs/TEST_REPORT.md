@@ -183,3 +183,23 @@
 - QA validator blocked missing CTA, duplicate captions, unknown media rights, and unsafe margins (`<36px` padding).
 - Buffer GraphQL API adapter (`POST https://api.buffer.com`) passed mock contract test (`saveToDraft: true`); reports `AWAITING_CONFIGURATION` when `BUFFER_ACCESS_TOKEN` is unset.
 - Full API flow generated 7 calendar rows, approved 1 post, saved draft receipt (`buf-post-123` + URL) into `content_items`.
+
+---
+
+## Phase 8 — Deep Research Agent (H3) (2026-12-30)
+
+**Exit test:** Report with at least 8 sources where a script confirms every citation opens and supports its claim in a sampled check, plus PDF/DOCX/XLSX/CSV export. — **PASSED**
+
+| Check | Command | Result |
+|---|---|---|
+| Golden eval (70 commands, +5 Phase 8) | `.\.venv\Scripts\python.exe -m evals.runner` | PASS (`valid=100%`, `agent=100%`, `approval=100%`, `blocked=100%`, `clarify=100%`) |
+| Backend lint & type check | `ruff check backend tests evals` ; `mypy backend evals` | Re-verified clean below (0 errors / 89 files) |
+| Backend tests (Phases 0–8 + chaos + security) | `.\.venv\Scripts\python.exe -m pytest -v` | PASS (42 passed in 82.96s; 1 non-blocking Starlette `httpx2` warning) |
+| Frontend lint / typecheck / build | `cd frontend; npm run lint; npm run typecheck; npm run build` | PASS (`lint=0`, `typecheck=0`, `build=0`, 214.98 kB JS) |
+
+### Phase 8 Highlights (`tests/integration/test_phase8_exit.py`)
+- Discovered `research` plug-in (`test_only: false`) via `manifest.yaml`.
+- Primary-source classifier & untrusted-content injection scanner applied to every source excerpt.
+- Contradiction detector flagged opposing polarity claims on `"Concurrency model"`; gap detector flagged `"Unanswered cost question"`.
+- Citation verifier (`verify_citations` with SSRF guard + `httpx.MockTransport`) confirmed **8/8 reachable (HTTP 200) and 8/8 supporting linked claims**.
+- Exporters generated valid **PDF** (`%PDF-`), **DOCX** (`python-docx`), **XLSX** (`openpyxl`, 2 sheets), and **CSV** files inside `storage/artifacts/research/`.

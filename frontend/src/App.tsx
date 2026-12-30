@@ -12,6 +12,7 @@ import { ContentCalendarPage } from "./pages/ContentCalendarPage";
 import { LogsPage } from "./pages/LogsPage";
 import { MemoryPage } from "./pages/MemoryPage";
 import { OverviewPage } from "./pages/OverviewPage";
+import { ResearchLibraryPage } from "./pages/ResearchLibraryPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { SetupPage } from "./pages/SetupPage";
 import { TasksPage } from "./pages/TasksPage";
@@ -24,6 +25,7 @@ const NAV_ITEMS: { id: PageId; label: string }[] = [
   { id: "approvals", label: "Approvals" },
   { id: "applications", label: "Applications" },
   { id: "content", label: "Content Calendar" },
+  { id: "research", label: "Research Library" },
   { id: "agents", label: "Agents" },
   { id: "brains", label: "Brains & API" },
   { id: "memory", label: "Memory" },
@@ -194,6 +196,7 @@ export default function App() {
           {page === "approvals" && <ApprovalsPage timezone={timezone} />}
           {page === "applications" && <ApplicationsPage />}
           {page === "content" && <ContentCalendarPage />}
+          {page === "research" && <ResearchLibraryPage />}
           {page === "agents" && <AgentsPage />}
           {page === "brains" && <BrainsPage />}
           {page === "memory" && <MemoryPage />}

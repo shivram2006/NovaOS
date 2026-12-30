@@ -58,6 +58,13 @@ export function NavIcon({ id, className = "h-4 w-4" }: { id: PageId; className?:
           <line x1="3" y1="10" x2="21" y2="10" />
         </svg>
       );
+    case "research":
+      return (
+        <svg {...common}>
+          <circle cx="11" cy="11" r="7" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+      );
     case "agents":
       return (
         <svg {...common}>

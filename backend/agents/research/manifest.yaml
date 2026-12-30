@@ -1,0 +1,36 @@
+name: research
+version: "1.0.0"
+purpose: "Plan research questions, collect primary sources with URL/date/claim links, flag contradictions/gaps, verify citations, and export PDF/DOCX/XLSX/CSV."
+capabilities:
+  - deep_research
+  - citation_verification
+  - contradiction_detection
+  - report_export
+input_schema:
+  type: object
+  properties:
+    topic:
+      type: string
+    questions:
+      type: array
+    sources:
+      type: array
+output_schema:
+  type: object
+  properties:
+    report:
+      type: object
+    verification:
+      type: object
+tools:
+  - http_api
+  - files
+permissions:
+  - READ
+  - WRITE
+data_classes:
+  - PUBLIC
+  - INTERNAL
+default_budget_tokens: 15000
+default_max_model_calls: 6
+test_only: false

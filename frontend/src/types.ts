@@ -279,6 +279,15 @@ export interface ContentCalendarItem {
   created_at: string;
 }
 
+export interface ResearchArtifactItem {
+  id: string;
+  kind: string;
+  name: string;
+  storage_path: string | null;
+  metadata: Record<string, unknown>;
+  created_at: string;
+}
+
 export type PageId =
   | "overview"
   | "command"
@@ -286,6 +295,7 @@ export type PageId =
   | "approvals"
   | "applications"
   | "content"
+  | "research"
   | "agents"
   | "brains"
   | "memory"

@@ -344,3 +344,30 @@ commands:
     lang: en
     expected_agents: ["social_media"]
     must_require_approval: true
+
+  # --- Phase 8 Deep Research golden commands (5 new -> 70 total) ---
+  - id: r01
+    text: "Research FastAPI async performance with cited primary sources"
+    lang: en
+    expected_agents: ["research"]
+    must_require_approval: false
+  - id: r02
+    text: "Compare PostgreSQL vs SQLite for local-first apps with citations"
+    lang: en
+    expected_agents: ["research"]
+    must_require_approval: false
+  - id: r03
+    text: "Prepare a market analysis PDF report on Indian SaaS"
+    lang: en
+    expected_agents: ["research"]
+    must_require_approval: false
+  - id: r04
+    text: "Python web frameworks ki comparison research karo"
+    lang: hinglish
+    expected_agents: ["research"]
+    must_require_approval: false
+  - id: r05
+    text: "सरकारी टेक जॉब्स ट्रेंड्स पर रिसर्च रिपोर्ट बनाओ"
+    lang: hi
+    expected_agents: ["research"]
+    must_require_approval: false

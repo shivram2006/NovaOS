@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -28,11 +28,13 @@ class PlanRequestBody(BaseModel):
 @router.post("/chief/plan", response_model=dict[str, Any])
 def create_plan_endpoint(
     body: PlanRequestBody,
+    request: Request,
     _principal: AuthenticatedPrincipal = Depends(get_current_principal),
     db: Session = Depends(get_db_session),
     cache: CacheBackend = Depends(get_cache),
 ) -> dict[str, Any]:
-    plan, validation = plan_instruction(body.instruction, db=db, cache=cache)
+    gateway = getattr(request.app.state, "brain_gateway", None)
+    plan, validation = plan_instruction(body.instruction, db=db, cache=cache, gateway=gateway)
     return {
         "plan": plan.model_dump(),
         "estimated_model_calls": plan.estimated_model_calls,

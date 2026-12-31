@@ -205,3 +205,38 @@ class TaskWorker:
         finally:
             # Graceful shutdown: stop claiming and wait briefly for checkpoints/releases.
             self._executor.shutdown(wait=True, cancel_futures=False)
+
+
+def main() -> None:
+    """Standalone worker entrypoint (used by Docker Compose `worker` service)."""
+    from backend.brains.gateway import BrainGateway
+    from backend.brains.registry import sync_registry_to_db
+    from backend.cache.manager import build_cache
+    from backend.core.config import get_settings, load_env_file
+    from backend.core.logging import configure_logging
+    from backend.orchestration.agent_runner import build_default_task_handlers
+
+    load_env_file()
+    cfg = get_settings()
+    cfg.validate_startup()
+    configure_logging(cfg.log_level)
+    db = Database(cfg.database_url)
+    cache = build_cache(cfg)
+    with db.session() as session:
+        sync_registry_to_db(session)
+    gateway = BrainGateway(daily_paid_limit_usd=cfg.daily_paid_limit_usd)
+    handlers = build_default_task_handlers(gateway, cache)
+    worker = TaskWorker(
+        db,
+        handlers,
+        lease_seconds=cfg.lease_seconds,
+        global_limit=cfg.global_concurrency_limit,
+        per_agent_limit=cfg.per_agent_concurrency_limit,
+        per_website_limit=cfg.per_website_concurrency_limit,
+    )
+    logger.info("Starting NOVAOS standalone worker (%s)", worker.worker_id)
+    worker.run_forever()
+
+
+if __name__ == "__main__":
+    main()

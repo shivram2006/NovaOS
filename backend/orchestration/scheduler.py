@@ -177,3 +177,40 @@ def resolve_missed_schedule(
     sched.next_run_at = compute_next_run(sched, after_utc=ts, tz_name=tz_name)
     db.flush()
     return sched
+
+
+def main() -> None:
+    """Standalone scheduler loop (used by Docker Compose `scheduler` service)."""
+    import logging
+    import time
+
+    from backend.core.config import get_settings, load_env_file
+    from backend.core.logging import configure_logging
+    from backend.database.session import Database
+
+    load_env_file()
+    cfg = get_settings()
+    cfg.validate_startup()
+    configure_logging(cfg.log_level)
+    log = logging.getLogger(__name__)
+    db = Database(cfg.database_url)
+
+    with db.session() as session:
+        seed_default_schedules(session, tz_name=cfg.timezone)
+        result = process_due_schedules(session, tz_name=cfg.timezone)
+        log.info("Scheduler startup missed-run check: %s", result)
+
+    log.info("Starting NOVAOS scheduler loop (timezone=%s)", cfg.timezone)
+    while True:
+        try:
+            with db.session() as session:
+                res = process_due_schedules(session, tz_name=cfg.timezone)
+                if res["ran"] or res["asked"]:
+                    log.info("Scheduler tick: %s", res)
+        except Exception:
+            log.exception("Scheduler tick failed")
+        time.sleep(30.0)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import { api } from "../api";
 import { AGENT_SPECS } from "../scene/agents";
 import type { AgentVoiceConfig, AvailableVoice, VoiceSettingsMap } from "../voice/useNovaVoice";
 
@@ -23,6 +25,39 @@ export function VoiceSettingsModal({
   onTest,
 }: Props) {
   if (!open) return null;
+
+  return (
+    <VoiceModalInner
+      onClose={onClose}
+      voices={voices}
+      settings={settings}
+      muted={muted}
+      onToggleMute={onToggleMute}
+      onUpdate={onUpdate}
+      onTest={onTest}
+    />
+  );
+}
+
+function VoiceModalInner({
+  onClose,
+  voices,
+  settings,
+  muted,
+  onToggleMute,
+  onUpdate,
+  onTest,
+}: Omit<Props, "open">) {
+  const [engines, setEngines] = useState<{ name: string; status: string; hindi_support: string }[]>(
+    [],
+  );
+
+  useEffect(() => {
+    api
+      .voiceStatus()
+      .then((rows) => setEngines(rows))
+      .catch(() => {});
+  }, []);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
@@ -60,6 +95,19 @@ export function VoiceSettingsModal({
         </div>
 
         <div className="flex-1 overflow-y-auto p-5 space-y-3">
+          {engines.length > 0 && (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px] font-mono mb-2">
+              {engines.map((e) => (
+                <div
+                  key={e.name}
+                  className="rounded-lg border border-slate-800 bg-slate-900/70 px-2.5 py-1.5"
+                >
+                  <div className="text-cyan-300 font-semibold">{e.name}</div>
+                  <div className="text-slate-400">{e.status}</div>
+                </div>
+              ))}
+            </div>
+          )}
           {AGENT_SPECS.map((spec) => {
             const cfg = settings[spec.id];
             return (

@@ -195,4 +195,109 @@ export const api = {
 
   researchLibrary: () => request<ResearchArtifactItem[]>("/api/research/library"),
   resumeArtifacts: () => request<ResearchArtifactItem[]>("/api/resume/artifacts"),
+
+  // Phase 10: Private & Remote Jobs
+  privateJobsTracker: () => request<Record<string, unknown>[]>("/api/jobs/private/tracker"),
+  analyzePrivateJobs: (payload: Record<string, unknown>) =>
+    request<{
+      ranked_jobs: Record<string, unknown>[];
+      scam_flagged: Record<string, unknown>[];
+      duplicate_count: number;
+      application_package: Record<string, unknown> | null;
+      approval_id: string | null;
+    }>("/api/jobs/private/analyze", { method: "POST", body: JSON.stringify(payload) }),
+
+  // Phase 11: Government Jobs
+  govtBoards: () => request<Record<string, unknown>[]>("/api/jobs/govt/boards"),
+  evaluateGovtJobs: (payload: Record<string, unknown>) =>
+    request<{
+      results: Record<string, unknown>[];
+      reminders: Record<string, unknown>[];
+    }>("/api/jobs/govt/evaluate", { method: "POST", body: JSON.stringify(payload) }),
+
+  // Phase 12: Leads & CRM
+  listLeads: () => request<Record<string, unknown>[]>("/api/leads"),
+  importLeads: (payload: Record<string, unknown>) =>
+    request<{
+      import_summary: Record<string, unknown>;
+      qualified_leads: Record<string, unknown>[];
+      drafts: Record<string, unknown>[];
+      skipped: string[];
+      approval_ids: string[];
+    }>("/api/leads/import", { method: "POST", body: JSON.stringify(payload) }),
+  listSuppression: () => request<Record<string, unknown>[]>("/api/leads/suppression"),
+  addSuppression: (payload: { channel: "email" | "whatsapp"; value: string; reason?: string }) =>
+    request<Record<string, unknown>>("/api/leads/suppression", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  whatsappStatus: () =>
+    request<{ configured: boolean; status: string; missing_env: string[] }>(
+      "/api/leads/whatsapp/status",
+    ),
+
+  // Phase 13: Email Centre
+  emailStatus: () =>
+    request<
+      {
+        provider: string;
+        configured: boolean;
+        status: string;
+        missing_env: string[];
+        default_scopes: string[];
+        send_scope: string;
+      }[]
+    >("/api/email/status"),
+  triageEmails: (payload: Record<string, unknown>) =>
+    request<Record<string, unknown>>("/api/email/triage", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  requestEmailApproval: (payload: {
+    to: string;
+    subject: string;
+    body: string;
+    provider?: string;
+  }) =>
+    request<{ task_id: string; approval_id: string; status: string }>(
+      "/api/email/drafts/request-approval",
+      { method: "POST", body: JSON.stringify(payload) },
+    ),
+
+  // Phase 14: Media Studio
+  mediaStatus: () =>
+    request<{
+      ffmpeg_available: boolean;
+      ffprobe_available: boolean;
+      piper_binary: string | null;
+      piper_model_configured: boolean;
+      windows_sapi_available: boolean;
+      cartesia_status: string;
+    }>("/api/media/status"),
+  listReels: () => request<Record<string, unknown>[]>("/api/media/reels"),
+  generateReel: (payload: {
+    job_id: string;
+    topic: string;
+    brand: string;
+    format: "9:16" | "1:1" | "16:9";
+    target_duration_sec: number;
+    cta: string;
+  }) =>
+    request<Record<string, unknown>>("/api/media/reels", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  // Phase 16: Voice Engines
+  voiceStatus: () =>
+    request<
+      {
+        name: string;
+        is_local: boolean;
+        status: string;
+        license: string;
+        hindi_support: string;
+        detail: string;
+      }[]
+    >("/api/voice/status"),
 };

@@ -6,6 +6,7 @@ Enforces the multi-process Redis rule from Part C2.
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -16,6 +17,36 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SETTINGS_YAML = PROJECT_ROOT / "config" / "settings.yaml"
+DEFAULT_ENV_FILE = PROJECT_ROOT / ".env"
+
+
+def load_env_file(env_path: Path | None = None, *, override: bool = False) -> int:
+    """Load ALL `KEY=VALUE` pairs from `.env` into `os.environ` (not just `NOVAOS_*`).
+
+    Zero extra dependencies. Existing environment variables are preserved unless
+    `override=True`. Never prints or logs secret values.
+    """
+    path = env_path or DEFAULT_ENV_FILE
+    if not path.is_file():
+        return 0
+    loaded = 0
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        if line.startswith("export "):
+            line = line[len("export ") :].strip()
+        key, val = line.split("=", 1)
+        key = key.strip()
+        val = val.strip()
+        if not key:
+            continue
+        if len(val) >= 2 and val[0] == val[-1] and val[0] in {"'", '"'}:
+            val = val[1:-1]
+        if override or key not in os.environ or not os.environ[key].strip():
+            os.environ[key] = val
+            loaded += 1
+    return loaded
 
 
 def _load_yaml_defaults() -> dict[str, object]:

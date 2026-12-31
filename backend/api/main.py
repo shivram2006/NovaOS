@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import threading
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
@@ -34,15 +36,18 @@ from backend.api.routes.resume import router as resume_router
 from backend.api.routes.social import router as social_router
 from backend.api.routes.tasks import router as tasks_router
 from backend.api.routes.voice import router as voice_router
+from backend.brains.gateway import BrainGateway
 from backend.brains.registry import sync_registry_to_db
 from backend.cache.manager import build_cache
-from backend.core.config import Settings, get_settings
+from backend.core.config import Settings, get_settings, load_env_file
 from backend.core.logging import configure_logging, request_id_var
 from backend.database.migrate import run_migrations
 from backend.database.models import Approval, ExternalAction, LLMCall, Task
 from backend.database.session import Database
+from backend.orchestration.agent_runner import build_default_task_handlers
 from backend.orchestration.scheduler import seed_default_schedules
 from backend.orchestration.task_engine import recover_expired_leases
+from backend.orchestration.worker import TaskWorker
 
 
 class HealthResponse(BaseModel):
@@ -92,14 +97,34 @@ def _now_utc_iso() -> str:
     return datetime.now(UTC).isoformat()
 
 
-def create_app(settings: Settings | None = None, *, auto_migrate: bool = True) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    *,
+    auto_migrate: bool = True,
+    start_worker: bool | None = None,
+) -> FastAPI:
     """Create and configure the FastAPI application."""
+    load_env_file()
     cfg = settings or get_settings()
     cfg.validate_startup()
     configure_logging(cfg.log_level)
 
     cache = build_cache(cfg)
     db = Database(cfg.database_url)
+    gateway = BrainGateway(
+        daily_paid_limit_usd=cfg.daily_paid_limit_usd,
+        timeout_seconds=120.0 if cfg.profile == "local" else 45.0,
+    )
+
+    should_start_worker = (
+        start_worker
+        if start_worker is not None
+        else (
+            cfg.profile == "local"
+            and os.getenv("NOVAOS_DISABLE_WORKER", "").strip() != "1"
+            and not os.getenv("PYTEST_CURRENT_TEST")
+        )
+    )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -110,8 +135,38 @@ def create_app(settings: Settings | None = None, *, auto_migrate: bool = True) -
             recover_stuck_sending_actions(session)
             seed_default_schedules(session, tz_name=cfg.timezone)
             sync_registry_to_db(session)
-        yield
-        db.dispose()
+
+        worker: TaskWorker | None = None
+        worker_thread: threading.Thread | None = None
+        if should_start_worker:
+            handlers = build_default_task_handlers(gateway, cache)
+            worker = TaskWorker(
+                db,
+                handlers,
+                lease_seconds=(
+                    max(cfg.lease_seconds, 120) if cfg.profile == "local" else cfg.lease_seconds
+                ),
+                global_limit=cfg.global_concurrency_limit,
+                per_agent_limit=1 if cfg.profile == "local" else cfg.per_agent_concurrency_limit,
+                per_website_limit=cfg.per_website_concurrency_limit,
+            )
+            worker_thread = threading.Thread(
+                target=worker.run_forever,
+                kwargs={"recover_sending": False},
+                name="novaos-inproc-worker",
+                daemon=True,
+            )
+            worker_thread.start()
+            app.state.worker = worker
+
+        try:
+            yield
+        finally:
+            if worker is not None:
+                worker.stop()
+            if worker_thread is not None:
+                worker_thread.join(timeout=5.0)
+            db.dispose()
 
     app = FastAPI(
         title=f"{cfg.app_name} API",
@@ -123,6 +178,7 @@ def create_app(settings: Settings | None = None, *, auto_migrate: bool = True) -
     app.state.settings = cfg
     app.state.cache = cache
     app.state.db = db
+    app.state.brain_gateway = gateway
 
     app.add_middleware(
         CORSMiddleware,

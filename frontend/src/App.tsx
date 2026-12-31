@@ -11,10 +11,15 @@ import { ApprovalsPage } from "./pages/ApprovalsPage";
 import { BrainsPage } from "./pages/BrainsPage";
 import { CommandCentrePage } from "./pages/CommandCentrePage";
 import { ContentCalendarPage } from "./pages/ContentCalendarPage";
+import { EmailCentrePage } from "./pages/EmailCentrePage";
+import { GovtJobsPage } from "./pages/GovtJobsPage";
+import { LeadsCrmPage } from "./pages/LeadsCrmPage";
 import { LogsPage } from "./pages/LogsPage";
+import { MediaStudioPage } from "./pages/MediaStudioPage";
 import { MemoryPage } from "./pages/MemoryPage";
 import { NovaCorePage } from "./pages/NovaCorePage";
 import { OverviewPage } from "./pages/OverviewPage";
+import { PrivateJobsPage } from "./pages/PrivateJobsPage";
 import { ResearchLibraryPage } from "./pages/ResearchLibraryPage";
 import { ResumeManagerPage } from "./pages/ResumeManagerPage";
 import { SettingsPage } from "./pages/SettingsPage";
@@ -29,6 +34,11 @@ const NAV_ITEMS: { id: PageId; label: string }[] = [
   { id: "tasks", label: "Tasks" },
   { id: "approvals", label: "Approvals" },
   { id: "applications", label: "Applications" },
+  { id: "private_jobs", label: "Private Jobs" },
+  { id: "govt_jobs", label: "Government Jobs" },
+  { id: "leads", label: "Leads & CRM" },
+  { id: "email", label: "Email Centre" },
+  { id: "media", label: "Media Studio" },
   { id: "content", label: "Content Calendar" },
   { id: "research", label: "Research Library" },
   { id: "resumes", label: "Resume Manager" },
@@ -282,6 +292,11 @@ export default function App() {
           {page === "tasks" && <TasksPage timezone={timezone} liveEvents={sse.events} />}
           {page === "approvals" && <ApprovalsPage timezone={timezone} />}
           {page === "applications" && <ApplicationsPage />}
+          {page === "private_jobs" && <PrivateJobsPage />}
+          {page === "govt_jobs" && <GovtJobsPage />}
+          {page === "leads" && <LeadsCrmPage />}
+          {page === "email" && <EmailCentrePage />}
+          {page === "media" && <MediaStudioPage />}
           {page === "content" && <ContentCalendarPage />}
           {page === "research" && <ResearchLibraryPage />}
           {page === "resumes" && <ResumeManagerPage />}

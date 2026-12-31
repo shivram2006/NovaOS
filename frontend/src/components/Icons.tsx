@@ -57,6 +57,40 @@ export function NavIcon({ id, className = "h-4 w-4" }: { id: PageId; className?:
           <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
         </svg>
       );
+    case "private_jobs":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 3" />
+        </svg>
+      );
+    case "govt_jobs":
+      return (
+        <svg {...common}>
+          <path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M3 18h18M12 3l9 5H3l9-5z" />
+        </svg>
+      );
+    case "leads":
+      return (
+        <svg {...common}>
+          <circle cx="9" cy="8" r="3" />
+          <path d="M3 19a6 6 0 0 1 12 0M16 11h5M18.5 8.5v5" />
+        </svg>
+      );
+    case "email":
+      return (
+        <svg {...common}>
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <path d="M3 7l9 6 9-6" />
+        </svg>
+      );
+    case "media":
+      return (
+        <svg {...common}>
+          <rect x="3" y="5" width="14" height="14" rx="2" />
+          <polygon points="17 9 22 6 22 18 17 15 17 9" />
+        </svg>
+      );
     case "content":
       return (
         <svg {...common}>

@@ -1,34 +1,24 @@
 # NOVAOS Progress
 
 ## Current Phase
-**Phase 16 — 3D Agent Screen, Voice & No Local Login** (**ALL PARTS 1–4 COMPLETE** — 2026-12-30)
-
-## Phase 16 Baseline (2026-12-30)
-- Live app verified at `http://127.0.0.1:2004` (`v1.0.0`, `phase=15`, `production_ready`).
-- Baseline `pytest -q`: **64 passed** (89s). Post-Phase 16 full `pytest -q`: **72 passed** (84s).
+**Phase 16 — 3D Agent Screen, Voice, No Login & Live Runtime Fixes** (**COMPLETE** — 2026-12-31)
 
 ## Completed / Verified Working
-- **Phases 0–15:** All complete (`c813a79` → `437b3f8`).
-- **Phase 16 Part 1 (`11a640a`):** Local no-login mode (`auth_required=False`), strict loopback `Host`/`Origin`/`Referer` guard (`403`), `start_novaos.ps1` `-Port` + app-window launch.
-- **Phase 16 Part 2 (`181c7bc`):** Single-canvas 3D holographic agent screen (Three.js + React Three Fiber, 9 named geodesic spheres, tilted amber/accent orbit rings, radial voice-wave ring, unique inner cores, NOVA → agent beams, real SSE states, slim live tasks panel, agent inspector with click-only approvals, quality selector + auto-drop, 2D WebGL fallback).
-- **Phase 16 Part 3 (`6886bed`):** `VoiceProvider` (`piper`, `kokoro`, `windows_sapi`, `custom_tts`), Roman-caption / Devanagari-TTS Hinglish engine, `"Hey Nova"` wake parser, real mic-level meter, echo suppression, priority queue, interrupt (`Esc`/Stop/`"Nova, stop"`), per-agent voice modal labeling `[Online]` voices, strict voice approval blocker.
-- **Phase 16 Part 4 (live checks passed on `http://127.0.0.1:2004`):**
-  - No login `/api/tasks` → `200`; `Host: evil.example.com` & `Origin: https://evil.example.com` → `403`.
-  - Hinglish plan `"mere liye 3 Python freelance projects dhundo aur ek Instagram post ka draft banao"` → `freelance,social_media` (`valid=True`).
-  - Voice `"approve"` → `allowed: false`.
-  - Full regression `pytest -q`: **72 passed**, 1 non-blocking Starlette `httpx2` warning (84s).
+- **Phases 0–16:** All complete (`c813a79` → `4d66627`).
+- **Post-Audit Runtime Fixes (2026-12-31):**
+  - Removed **Anthropic** and **xAI** from `config/models.yaml` and `.env.example`; `sync_registry_to_db()` auto-prunes stale DB provider rows.
+  - Added zero-dep `load_env_file()` in `backend/core/config.py` loading ALL `.env` keys (not just `NOVAOS_*`) on startup → live DB now shows **`ollama_local`, `ollama_cloud`, `gemini`, `openai` all `READY`**!
+  - Added `backend/orchestration/agent_runner.py` (real universal handlers for `chief` + all 8 non-`test_only` plug-in agents), wired automatic in-process `TaskWorker` into `local` profile lifespan (`per_agent_limit=1`, `lease_seconds=120`, `timeout_seconds=120`, `max_output_tokens=200` for CPU-friendly Ollama), and added `main()` entrypoints to `worker.py` and `scheduler.py` for Docker Compose.
+  - Connected live `BrainGateway` to `POST /api/chief/plan`.
+  - Built all **5 missing dedicated React pages** (`PrivateJobsPage`, `GovtJobsPage`, `LeadsCrmPage`, `EmailCentrePage`, `MediaStudioPage`), wired all 6 API modules in `api.ts` (incl. `/api/voice/status` inside `VoiceSettingsModal`).
+  - Verified: `ruff` (0), `mypy` (0 / 124 files), `evals` (**95/95 @ 100%**), full `pytest -q` (**75 passed**), frontend (`eslint=0`, `tsc=0`, `vite build=0`).
 
-## Known Issues / Pending Hardware Checks
-- Physical mic/speaker tests (20-try wake-word accuracy, speech-to-response timing, audible 9-voice test) and Chrome screenshots in `docs/ui/` + live FPS readout require operator browser/mic (logged honestly in `docs/KNOWN_LIMITATIONS.md`).
-- Docker daemon stopped; `pillow 13.0.0` `CVE-2026-137940` awaits upstream fix; Piper `hi_IN` `.onnx` model & optional Kokoro not downloaded yet; specialist third-party keys remain `AWAITING_CONFIGURATION`.
-
-## Exact Next Step
-Open **http://127.0.0.1:2004** in your browser to see the live **3D NOVAOS Agent Core**, test the voice settings modal & real FPS badge, and click through any sphere!
+## Remaining External / Hardware Items
+- Specialist platform tokens (`FREELANCER_API_TOKEN`, `UPWORK_CLIENT_ID`/`SECRET`, `BUFFER_ACCESS_TOKEN`, `WHATSAPP_ACCESS_TOKEN`/`PHONE_NUMBER_ID`, `GMAIL_CLIENT_ID`/`SECRET`, `OUTLOOK_CLIENT_ID`/`SECRET`, `TELEGRAM_BOT_TOKEN`, `CARTESIA_API_KEY`, `NOVAOS_PIPER_MODEL_PATH`) are optional user-supplied credentials (`AWAITING_CONFIGURATION`).
+- Docker daemon stopped (live PostgreSQL 16 + Redis 7 container run untested); `pillow 13.0.0` `CVE-2026-137940` awaits upstream fix.
+- Manual operator checks: real mic wake-word / Hinglish voice test, Chrome visual FPS readout at `http://127.0.0.1:2004`.
 
 ## Commands to Run
-- Start backend + frontend: `.\start_novaos.ps1`
-- Backend health check: `http://127.0.0.1:8000/health/live`
-- Frontend UI: `http://127.0.0.1:5173`
-- Backend tests: `.\.venv\Scripts\python.exe -m pytest`
-- Backend lint / types: `.\.venv\Scripts\ruff.exe check backend tests` ; `.\.venv\Scripts\mypy.exe backend`
-- Frontend build / lint / types: `cd frontend; npm run lint; npm run typecheck; npm run build`
+- Live URL: `http://127.0.0.1:2004` (start via `.\start_novaos.ps1 -Port 2004`)
+- Backend check: `.\.venv\Scripts\python.exe -m pytest -q` ; `.\.venv\Scripts\ruff.exe check backend tests evals` ; `.\.venv\Scripts\mypy.exe backend evals`
+- Frontend check: `cd frontend; npm run lint; npm run typecheck; npm run build`

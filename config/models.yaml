@@ -59,32 +59,6 @@ providers:
     checked_date: "2026-12-30"
     docs_url: "https://openai.com/policies/api-data-usage-policies/"
 
-  - id: anthropic
-    name: "Anthropic Claude"
-    kind: awaiting_adapter
-    base_url_env: null
-    default_base_url: "https://api.anthropic.com"
-    api_key_env: ANTHROPIC_API_KEY
-    priority: 50
-    data_use_policy: "unknown"
-    allows_personal_data: false
-    free_tier: false
-    checked_date: "2026-12-30"
-    docs_url: "https://docs.anthropic.com/"
-
-  - id: xai
-    name: "xAI Grok"
-    kind: openai_compat
-    base_url_env: null
-    default_base_url: "https://api.x.ai/v1"
-    api_key_env: XAI_API_KEY
-    priority: 60
-    data_use_policy: "unknown"
-    allows_personal_data: false
-    free_tier: false
-    checked_date: "2026-12-30"
-    docs_url: "https://docs.x.ai/"
-
 models:
   - id: "ollama_local/llama3.2:3b"
     provider_id: ollama_local

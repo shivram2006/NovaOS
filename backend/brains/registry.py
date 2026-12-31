@@ -64,6 +64,12 @@ def sync_registry_to_db(db: Session, *, config_path: Path | None = None) -> None
     providers = cfg.get("providers") or []
     models = cfg.get("models") or []
 
+    configured_ids = {str(spec["id"]) for spec in providers}
+    for row in db.scalars(select(Provider)).all():
+        if row.id not in configured_ids:
+            db.delete(row)
+    db.flush()
+
     for spec in providers:
         pid = str(spec["id"])
         status, masked_key = resolve_provider_status(spec)
